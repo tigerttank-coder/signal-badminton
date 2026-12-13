@@ -762,11 +762,17 @@ function fitOne(el, cap){
   }
   return steps[steps.length - 1];
 }
-/* 코트는 코트 수만큼 폭을 나눠 화면 가로를 꽉 채웁니다 — 태블릿·PC에서 4면이면 4열로 넓게 */
+/* 코트 열은 '4코트 기준'으로 고정합니다 — 4면이면 화면 가로를 꽉 채우고,
+   2면이면 4칸 중 2칸(왼쪽 절반)만 차지하며 카드 크기·글씨는 4면일 때와 같습니다.
+   5~6면은 한 줄에 5~6열, 7면부터는 지금처럼 3열로 접어 둡니다. */
 function courtCols(n){
   var w = window.innerWidth || document.documentElement.clientWidth || 1024;
   if (!n) return 1;
-  if (w >= 760) return n <= 4 ? n : 3;      // 4면까지 한 줄 꽉 차게 · 5면 이상은 3열
+  if (w >= 760){
+    if (n <= 4) return 4;                   // 4코트 기준 고정 — 1~3면은 4칸 중 앞칸만
+    if (n <= 6) return n;
+    return 3;                               // 7면 이상은 기존처럼 3열 두 줄
+  }
   if (w >= 620) return Math.min(n, 3);
   return Math.min(n, 2);
 }

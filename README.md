@@ -26,7 +26,7 @@
 | --- | --- |
 | 왼쪽 패널 위 | **👥 고정 멤버 33명** — 태블릿에서 **8열 큰 버튼**(이름 17px)으로 한 화면에 다 보입니다. 이름을 **한 번 누르면 오늘 입장**(카드가 초록으로 채워짐), 한 번 더 누르면 퇴장. **오늘 입장** 탭은 나온 사람만, **＋ 멤버 등록**은 여러 줄 붙여넣기·개별 추가·이름 수정·삭제 |
 | 왼쪽 패널 | 오늘 입장한 사람의 **실시간 대기 명단** — 이름과 누적 게임 수만. 카드를 누르면 수동 매칭 A1→A2→B1→B2에 차례로 들어갑니다 |
-| 위쪽 | 코트 현황 — **`🏟️ 코트 N면 ▾`** 으로 **1~12면**을 한 번에 고릅니다. 코트마다 `코트 N · [⇄ 이동] · 경과시간 · [종료]` + 선수 2 vs 2 |
+| 위쪽 | 코트 현황 — **`🏟️ 코트 N면 ▾`** 으로 **1~12면**을 한 번에 고릅니다. 코트 칸 폭은 **4코트 기준**으로 고정되어 4면이면 태블릿 가로를 꽉 채우고 2면이면 왼쪽 절반만 씁니다. 코트마다 `코트 N · [⇄ 이동] · 경과시간 · [종료]` + 선수 2 vs 2 |
 | 오른쪽 | 매칭 대기열 — 맨 위 **수동 매칭 2×2 고정 박스(A1·A2 vs B1·B2)**, `수동 투입 / 자동 투입`. **[🗂️ 대기열 넓게]** 를 누르면 대기열이 **3열**로 펼쳐지는 자동 운영 모드 |
 
 ### ① 오늘 입장 (체크인)
@@ -74,7 +74,7 @@
 | --- | --- |
 | localStorage | `signal.badminton.*` (보드 `signal.badminton.board.v1`, 체크인 화면 `signal.badminton.checkin.ui.v1`) |
 | BroadcastChannel | `signal.badminton` |
-| 서비스 워커 캐시 | `signal-badminton-v4` |
+| 서비스 워커 캐시 | `signal-badminton-v5` |
 | 공유 저장소(SYNC_URL) | 시그널 전용 Apps Script `/exec` (Script Properties `signal_state_v1` · Drive `signal-badminton-state.json`) — 다른 보드와 섞이지 않습니다 |
 | 현황 페이지 | `https://tigerttank-coder.github.io/signal-badminton/status.html` |
 | 참가 신청(설문) 시트 | **쓰지 않음** (survey.html 없음) |
@@ -84,7 +84,7 @@
 ```
 index.html            게임 보드 (태블릿)
 status.html           회원 폰 보기 전용 실시간 현황
-sw.js                 오프라인 실행용 서비스 워커 (signal-badminton-v2)
+sw.js                 오프라인 실행용 서비스 워커 (signal-badminton-v5)
 manifest.webmanifest  홈 화면에 추가
 icon*.png, icon.svg   앱 아이콘
 ```

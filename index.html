@@ -241,8 +241,10 @@ h1,h2,h3,p{margin:0}
 .btn:disabled, .btn[disabled]{opacity:.42; cursor:not-allowed}
 
 /* ---------- 코트 줄 ---------- */
-/* 코트 수만큼 열을 잡아 화면 가로를 꽉 채웁니다(시그널은 주로 4면 이하로 운영).
-   renderCourts()가 --cols = 코트 수(7면 이상은 두 줄)로 넣어 줍니다 — 4면이면 4열로 폭이 넓어집니다. */
+/* 코트 열은 '4코트 기준'으로 고정합니다(시그널은 주로 4면 이하로 운영).
+   renderCourts()가 --cols = 4(1~4면) · 코트 수(5~6면) · 6(7면 이상 두 줄)을 넣어 줍니다.
+   → 4면이면 태블릿 가로를 꽉 채우고, 2면이면 4칸 중 2칸(왼쪽 절반)만 차지하며
+     카드 크기·글씨는 4면일 때와 똑같습니다. */
 .courts{
   display:grid; grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));
   gap:8px; padding:8px 10px; background:var(--bg); border-bottom:2px solid var(--line);
@@ -355,7 +357,7 @@ h1,h2,h3,p{margin:0}
 .court.over{background:var(--redL); border-color:#e6c1b8}
 .court.over .et{color:var(--red)}
 @media (prefers-color-scheme: dark){ .court.over{border-color:#5a2c24} .court.empty{border-color:#453b31} .cempty .es{border-color:#2b241e} }
-/* 태블릿(>=901px)에서는 코트 수가 적어도 항상 6코트 크기·모양으로 고정한다 */
+/* 태블릿(>=901px)에서는 코트 수가 적어도 4코트 크기·모양으로 고정한다(1~3면은 왼쪽부터 4칸 중 앞칸만) */
 @media (min-width:901px){
   /* 7면 이상은 두 줄로 나뉘므로 이름 글씨는 fitCourtNames()가 카드 폭에 맞춰 줄입니다 */
   .courts[data-rows="2"]{grid-template-columns:repeat(var(--cols,6),minmax(0,1fr))}
@@ -5534,12 +5536,16 @@ function openMeetingName(){
 
 /* ------------------------------ 코트 수 선택 (1~12면) ------------------------------ */
 var COURT_MIN = 1, COURT_MAX = 12;
-/* 코트 수에 따른 열 수 — 태블릿 가로는 6면까지 한 줄, 7면부터 최대 6열 두 줄.
+/* 코트 수에 따른 열 수 — 태블릿 가로는 '4코트 기준' 폭으로 고정합니다.
+   · 1~4면 → 항상 4열: 4면은 화면 가로를 꽉 채우고, 2면은 4칸 중 2칸(왼쪽 절반)만 차지하며
+     카드 크기·글씨는 4면일 때와 똑같습니다.
+   · 5~6면 → 한 줄에 5~6열 · 7면부터는 최대 6열 두 줄.
    폰(≤900px)은 7면부터 3열로 줄바꿈해 옆으로 넘기지 않아도 되게 한다. */
 function courtCols(n){
-  if (n <= 6) return n;
   var w = window.innerWidth || document.documentElement.clientWidth || 1280;
-  if (w <= 900) return Math.min(3, Math.ceil(n / 3));
+  if (w <= 900) return n <= 6 ? n : Math.min(3, Math.ceil(n / 3));
+  if (n <= 4) return 4;            // 4코트 기준 고정 — 1~3면은 4칸 중 앞칸만 씁니다
+  if (n <= 6) return n;
   return Math.min(6, Math.ceil(n / 2));
 }
 function openCourtPicker(anchor){
