@@ -5952,7 +5952,7 @@ function bindEvents(){
     var b = e.target.closest('button[data-feed]');
     if (!b) return;
     state.feedMode = b.dataset.feed;
-    save(); renderFeed();
+    save(); renderFeed(); syncAutoQueueClass();   /* 수동이면 [투입]·[취소] 다시 보이게 */
     reconcile();
   });
 
