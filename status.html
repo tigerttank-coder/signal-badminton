@@ -180,7 +180,7 @@ h1,h2,p{margin:0}
    안쪽 내용이 넘치지 않으면서 높이가 정확히 같습니다. */
 .courts{
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
-  --courtH:calc(clamp(13px,3.6vw,17px) * 2.48 + 64px);
+  --courtH:calc(clamp(15px,5vw,21px) * 2.48 + 62px);
 }
 .court{
   position:relative; min-width:0; background:var(--panel); border:2px solid var(--line); border-radius:var(--r);
@@ -205,14 +205,14 @@ h1,h2,p{margin:0}
 .cn{
   font-weight:900; letter-spacing:-.5px; line-height:1.24; min-width:0; display:grid;
   grid-template-columns:minmax(0,auto) auto minmax(0,auto); grid-template-rows:auto auto auto;
-  justify-content:center; align-items:center; column-gap:2px; margin:auto 0;
+  justify-content:center; align-items:center; column-gap:2px; margin:auto 0; font-size:clamp(15px,5vw,21px);
 }
 .cn .r1{grid-row:1}
 .cn .r2{grid-row:3}
-.cn .nm{grid-column:1; min-width:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:clamp(13px,3.6vw,17px)}
+.cn .nm{grid-column:1; min-width:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:inherit}
 .cn .nm.b{grid-column:3; text-align:left}
-.cn .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center; font-size:clamp(13px,3.6vw,17px); line-height:1.24}
-.cn .vs{grid-row:2; grid-column:2; font-size:9.5px; font-weight:900; color:var(--ink3); letter-spacing:.6px; line-height:1.1; margin:2px 0; text-align:center; white-space:nowrap}
+.cn .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center; font-size:inherit; line-height:1.24}
+.cn .vs{grid-row:2; grid-column:2; font-size:.5em; font-weight:900; color:var(--ink3); letter-spacing:.6px; line-height:1.1; margin:.12em 0; text-align:center; white-space:nowrap}
 .cn .nm.on,.cn .nm .on{color:#7c5510; background:linear-gradient(180deg,#f7e3b8,#f0c96a); border-radius:5px; padding:0 3px; box-shadow:0 0 0 1.5px var(--meB)}
 .qnames .nm.on,.qnames .nm .on{color:#7c5510; background:linear-gradient(180deg,#f7e3b8,#f0c96a); border-radius:5px; padding:0 3px; box-shadow:0 0 0 1.5px var(--meB)}
 @media (prefers-color-scheme: dark){ .cn .nm.on,.cn .nm .on,.qnames .nm.on,.qnames .nm .on{color:#241c12} }
@@ -246,7 +246,7 @@ h1,h2,p{margin:0}
 .qmain{min-width:0}
 .qnames{
   display:grid; grid-template-columns:minmax(0,auto) auto minmax(0,auto); grid-template-rows:auto auto auto;
-  justify-content:center; align-items:center; column-gap:3px; font-size:15.5px; font-weight:900; letter-spacing:-.5px;
+  justify-content:center; align-items:center; column-gap:3px; font-size:18px; font-weight:900; letter-spacing:-.5px;
   line-height:1.22; color:var(--ink);
 }
 .qnames .r1{grid-row:1}
@@ -254,7 +254,7 @@ h1,h2,p{margin:0}
 .qnames .nm{grid-column:1; min-width:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .qnames .nm.b{grid-column:3; text-align:left}
 .qnames .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center}
-.qnames .vs{grid-row:2; grid-column:2; font-size:9.5px; font-weight:900; color:var(--ink3); letter-spacing:.5px; line-height:1; margin:1.5px 0; text-align:center; white-space:nowrap}
+.qnames .vs{grid-row:2; grid-column:2; font-size:.52em; font-weight:900; color:var(--ink3); letter-spacing:.5px; line-height:1; margin:.12em 0; text-align:center; white-space:nowrap}
 /* 배지(다음 입장·내 차례·⚡이벤트·게임수 제외)는 카드 오른쪽에 떠 있게(absolute) 두어
    카드 높이를 늘리지 않습니다 — 배지가 있든 없든 모든 대기열 카드 높이가 같습니다.
    이름은 지금처럼 카드 가운데 그대로 두고, 배지가 있는 카드만 양쪽에 같은 여백을 주어
@@ -266,13 +266,23 @@ h1,h2,p{margin:0}
 }
 .qsub:empty{display:none}
 .qcard:has(.qsub:not(:empty)) .qnames{padding-left:56px; padding-right:56px}
+/* 대진표 번호 — 카드 오른쪽(이름과 카드 끝 사이) 빈자리에 큼지막하게 */
+.qbrk{
+  display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+  min-width:58px; padding:3px 8px; border-radius:10px; line-height:1.08;
+  background:var(--amberL); border:1.5px solid var(--amber); color:var(--amber);
+  font-variant-numeric:tabular-nums; letter-spacing:-.4px;
+}
+.qbrk small{font-size:10px; font-weight:900; letter-spacing:-.3px; opacity:.9}
+.qbrk b{font-size:22px; font-weight:900; letter-spacing:-.8px}
+.qcard:has(.qbrk) .qnames{padding-right:86px}
 .qtag{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); padding:1px 5px; border-radius:5px; white-space:nowrap}
 .qtag.ev{background:var(--purple); color:#fff}
 .qtag.nocount{background:var(--amberL); color:var(--amber)}
 .qtag.now{background:var(--green); color:#fff}
 
 /* ---------- 대기자 명단 ---------- */
-.wlist{display:grid; grid-template-columns:repeat(auto-fill,minmax(148px,1fr)); gap:6px}
+.wlist{display:grid; grid-template-columns:repeat(auto-fill,minmax(156px,1fr)); gap:6px}
 .pcard{
   position:relative; display:flex; align-items:center; gap:6px; min-width:0;
   background:var(--panel); border:1.5px solid var(--line); border-radius:10px; padding:8px 8px 8px 11px;
@@ -281,7 +291,7 @@ h1,h2,p{margin:0}
 .pcard::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--gc)}
 .pcard.m{--gc:var(--blue); background:var(--mcard-bg); border-color:var(--mcard-bd)}
 .pcard.f{--gc:var(--pink); background:var(--fcard-bg); border-color:var(--fcard-bd)}
-.pcard .nm{font-size:14.5px; font-weight:900; letter-spacing:-.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:1 1 auto}
+.pcard .nm{font-size:17.5px; font-weight:900; letter-spacing:-.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; min-width:0; flex:1 1 auto}
 .pcard .meta{display:flex; align-items:center; gap:3px; flex:0 0 auto}
 .lv{font-size:10px; font-weight:900; padding:1px 4px; border-radius:4px; line-height:1.35; letter-spacing:-.1px; white-space:nowrap}
 .lv-S{color:var(--lvS-c); background:var(--lvS-b); box-shadow:inset 0 0 0 1px var(--lvS-r)}
@@ -325,9 +335,9 @@ h1,h2,p{margin:0}
   .brand h1{font-size:21px}
 }
 @media (min-width:1000px){
-  .cn .nm,.cn .sep{font-size:17px}
-  .qnames{font-size:16px}
-  .wlist{grid-template-columns:repeat(auto-fill,minmax(164px,1fr))}
+  .cn{font-size:21px}
+  .qnames{font-size:20px}
+  .wlist{grid-template-columns:repeat(auto-fill,minmax(172px,1fr))}
 }
 @media (max-width:400px){
   .ch .mechip{font-size:8.5px; padding:1px 4px}
@@ -337,9 +347,9 @@ h1,h2,p{margin:0}
   .clock{font-size:12px}
   .rbtn{padding:7px 9px; font-size:11.5px}
   .courts{gap:7px}
-  .cn .nm,.cn .sep{font-size:13px}
-  .qnames{font-size:14.5px}
-  .wlist{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .cn{font-size:16px}
+  .qnames{font-size:17px}
+  .wlist{grid-template-columns:repeat(auto-fill,minmax(146px,1fr))}
 }
 </style>
 </head>
@@ -431,7 +441,7 @@ h1,h2,p{margin:0}
 
 /* 배포한 Apps Script 웹앱 주소 — 모든 회원 폰이 이 한 곳에서 같은 현황을 봅니다.
    주소가 비어 있으면 2)·3)으로 동작합니다. 시그널은 주소가 비어 있습니다. */
-var SYNC_URL = '';   // 시그널 전용 — 다른 보드의 공유 저장소 주소를 넣으면 데이터가 섞입니다
+var SYNC_URL = 'https://script.google.com/macros/s/AKfycby3XSj2j-EqFZn0yWVBxNRcxgz0PudICqBgOs5FpaZ38MAMjxoy3YZZB5urOkkydx59/exec';   // 시그널 전용 Apps Script (PROP_KEY=signal_state_v1)
 /* 임시로 주소를 바꿀 때: status.html?sync=https://script.google.com/macros/s/…/exec
    (한 번 열면 그 폰에 기억됩니다) */
 
@@ -742,6 +752,38 @@ function courtRow(ids, cls){
   return html;
 }
 
+/* ===== 이름 글씨 최대 확대 =====
+   카드에 잘리지도, 카드 밖으로 넘치지도 않는 가장 큰 크기를 카드마다 실제로 재서 고릅니다.
+   (폰·태블릿, 코트 2열·3열, 대기열 1열·2열 어디서든 이름이 시원하게 보입니다) */
+var FIT_STEPS = [26,24,23,22,21,20,19,18,17,16,15,14,13];
+function fitOver(el){
+  if (el.scrollWidth > el.clientWidth + 1) return true;
+  var ns = el.getElementsByClassName('nm');
+  for (var i=0;i<ns.length;i++){ if (ns[i].scrollWidth > ns[i].clientWidth + 1) return true; }
+  return false;
+}
+function fitOne(el, cap){
+  var steps = FIT_STEPS.filter(function(s){ return s <= cap; });
+  if (!steps.length) steps = [FIT_STEPS[FIT_STEPS.length - 1]];
+  for (var i=0;i<steps.length;i++){
+    el.style.fontSize = steps[i] + 'px';
+    if (!fitOver(el)) return steps[i];
+  }
+  return steps[steps.length - 1];
+}
+function fitNames(){
+  var wide = window.innerWidth >= 760;
+  var cw = $('#courts');
+  if (cw) $$('.cn', cw).forEach(function(el){
+    if (!el.querySelector('.nm')) return;
+    el.style.fontSize = fitOne(el, wide ? 24 : 21) + 'px';
+  });
+  var qw = $('#queue');
+  if (qw) $$('.qcard .qnames', qw).forEach(function(el){
+    el.style.fontSize = fitOne(el, wide ? 22 : 20) + 'px';
+  });
+}
+
 function renderCourts(){
   var wrap = $('#courts');
   var n = snap ? (snap.courtCount || snap.courts.length || 0) : 0;
@@ -778,6 +820,7 @@ function renderCourts(){
   }
   $('#courtCnt').textContent = String(playing);
   wrap.innerHTML = html;
+  fitNames();
 }
 
 function renderQueue(){
@@ -800,12 +843,14 @@ function renderQueue(){
                (q.event ? '<span class="qtag ev">⚡이벤트</span>' : '') +
                (q.countGame === false ? '<span class="qtag nocount">게임수 제외</span>' : '') +
                (i === 0 ? '<span class="qtag now">다음 입장</span>' : '');
+    var brkNo = q.mode === 'bracket' ? (q.slot ? q.slot + '-' + q.court : '') : '';
     return '<div class="qcard' + (i===0?' next':'') + (q.event?' ev':'') + (mine?' me':'') + '">' +
       '<span class="qord">' + (i+1) + '</span>' +
       '<div class="qmain"><div class="qnames">' + courtRow(q.teamA, 'r1') + '<span class="vs">VS</span>' + courtRow(q.teamB, 'r2') + '</div></div>' +
-      '<div class="qsub">' + tags + '</div>' +
+      '<div class="qsub">' + (brkNo ? '<span class="qbrk"><small>대진표</small><b>' + brkNo + '</b></span>' : '') + tags + '</div>' +
     '</div>';
   }).join('');
+  fitNames();
 }
 
 function renderWaiting(){
@@ -993,6 +1038,8 @@ function boot(){
   render();
   tick();
   setInterval(tick, 1000);
+  var rsT = null;
+  window.addEventListener('resize', function(){ clearTimeout(rsT); rsT = setTimeout(fitNames, 120); });
   poll(false);
   schedulePoll();
 }

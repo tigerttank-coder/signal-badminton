@@ -243,14 +243,14 @@ h1,h2,h3,p{margin:0}
 /* ---------- 코트 줄 ---------- */
 .courts{
   display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
-  gap:9px; padding:10px 14px; background:var(--bg); border-bottom:2px solid var(--line);
-  flex:0 0 auto; --courtH:120px;
+  gap:8px; padding:8px 10px; background:var(--bg); border-bottom:2px solid var(--line);
+  flex:0 0 auto; --courtH:158px;
 }
 /* 코트 카드 높이 고정 — 비었을 때와 경기 중이 같아 화면이 출렁이지 않는다 */
-.courts[data-rows="2"]{--courtH:108px}
+.courts[data-rows="2"]{--courtH:132px}
 .court{
   position:relative; min-width:0; height:var(--courtH); border:2px solid var(--line); border-radius:12px;
-  background:var(--panel); padding:7px 9px 9px; display:flex; flex-direction:column; gap:3px; overflow:hidden;
+  background:var(--panel); padding:6px 8px 7px; display:flex; flex-direction:column; gap:2px; overflow:hidden;
   cursor:default; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
   box-shadow:0 2px 6px rgba(60,45,30,.06);
 }
@@ -309,20 +309,21 @@ h1,h2,h3,p{margin:0}
   .evbadge{background:var(--panel); border-color:var(--purpleB); color:var(--purple)}
   .qcard.next{border-color:#4a4034}
 }
-/* 코트 본문 — 왼쪽에 팀 이름(팀1/VS/팀2), 오른쪽 끝에 [종료] 버튼 */
-.cbody{flex:1 1 auto; min-height:0; min-width:0; display:flex; align-items:center; gap:5px}
-.cbody .cn{flex:1 1 auto; min-width:0}
-.cbody .end{flex:0 0 auto; align-self:center}
+/* 코트 본문 — 팀 이름(팀1/VS/팀2)은 카드 폭을 다 쓰고, [종료] 버튼은 그 아래 오른쪽 끝.
+   (이름 글씨를 최대한 키우려고 버튼을 이름 옆이 아니라 아래 줄로 내렸습니다) */
+.cbody{flex:1 1 auto; min-height:0; min-width:0; display:flex; flex-direction:column; align-items:stretch; gap:3px}
+.cbody .cn{flex:0 1 auto; min-width:0; margin:auto 0}
+.cbody .end{flex:0 0 auto; align-self:flex-end}
 .cn{font-weight:900; letter-spacing:-.4px; line-height:1.28; min-width:0; display:grid;
   grid-template-columns:minmax(0,auto) auto minmax(0,auto); grid-template-rows:auto auto auto;
-  justify-content:center; align-items:center; column-gap:2px}
+  justify-content:center; align-items:center; column-gap:2px; font-size:clamp(15px,1.55vw,26px)}
 /* 팀 한 줄 = [이름1] [·] [이름2] 3칸, VS는 가운데 칸(2행)이라 언제나 '·' 바로 아래에 온다 */
 .cn .r1{grid-row:1}
 .cn .r2{grid-row:3}
-.cn .nm{grid-column:1; min-width:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:clamp(13px,1.28vw,18.5px)}
+.cn .nm{grid-column:1; min-width:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:inherit}
 .cn .nm.b{grid-column:3; text-align:left}
-.cn .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center; font-size:clamp(13px,1.28vw,18.5px); line-height:1.28}
-.cn .vs{grid-row:2; grid-column:2; font-size:10px; font-weight:800; color:var(--ink3); letter-spacing:.6px; line-height:1.1; margin:2px 0; text-align:center; white-space:nowrap}
+.cn .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center; font-size:inherit; line-height:1.28}
+.cn .vs{grid-row:2; grid-column:2; font-size:.5em; font-weight:800; color:var(--ink3); letter-spacing:.6px; line-height:1.1; margin:.1em 0; text-align:center; white-space:nowrap}
 .court.live .cn{margin:auto 0}
 .court.empty .cn{color:var(--ink3); font-weight:700; font-size:12px}
 /* 빈 코트 — 경기 중과 같은 높이를 채우는 2×2 점선 슬롯 */
@@ -343,11 +344,8 @@ h1,h2,h3,p{margin:0}
 @media (prefers-color-scheme: dark){ .court.over{border-color:#5a2c24} .court.empty{border-color:#453b31} .cempty .es{border-color:#2b241e} }
 /* 태블릿(>=901px)에서는 코트 수가 적어도 항상 6코트 크기·모양으로 고정한다 */
 @media (min-width:901px){
-  /* 7면 이상은 두 줄로 나뉘므로 이름을 조금 줄여 카드 안에 담는다 */
+  /* 7면 이상은 두 줄로 나뉘므로 이름 글씨는 fitCourtNames()가 카드 폭에 맞춰 줄입니다 */
   .courts[data-rows="2"]{grid-template-columns:repeat(var(--cols,6),minmax(0,1fr))}
-  .courts[data-rows="2"] .cn .nm,
-  .courts[data-rows="2"] .cn .sep{font-size:clamp(10.5px,1vw,13.5px)}
-  .courts[data-rows="2"] .cn .vs{margin:0; font-size:8.5px}
 }
 
 /* ---------- 본문 2단 ---------- */
@@ -463,7 +461,7 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qlist{flex:1 1 auto; overflow:auto; min-height:0; padding:7px; display:flex; flex-direction:column; gap:5px; overscroll-behavior:contain}
 .qempty{margin:auto; text-align:center; color:var(--ink3); font-size:12px; font-weight:600; padding:20px 14px; line-height:1.7}
 .qcard{
-  display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:7px;
+  display:grid; grid-template-columns:20px minmax(0,1fr) auto auto; align-items:center; gap:6px;
   padding:6px 7px 6px 6px; border:1px solid var(--line); border-radius:10px; background:var(--panel);
 }
 .qcard.next{border-color:var(--greenB); background:var(--greenL)}
@@ -475,18 +473,27 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 /* 이름은 코트 카드(.cn)와 같은 3칸 그리드 — 1행 팀A, 2행 VS, 3행 팀B. VS는 '·' 바로 아래(가운데 칸) */
 .qnames{display:grid; grid-template-columns:minmax(0,auto) auto minmax(0,auto); grid-template-rows:auto auto auto;
   justify-content:start; align-items:center; column-gap:3px;
-  font-size:15px; font-weight:800; letter-spacing:-.5px; line-height:1.22; color:var(--ink)}
+  font-size:16px; font-weight:800; letter-spacing:-.5px; line-height:1.22; color:var(--ink)}
 .qnames .r1{grid-row:1}
 .qnames .r2{grid-row:3}
 .qnames .nm{grid-column:1; min-width:0; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 .qnames .nm.b{grid-column:3; text-align:left}
 .qnames .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center}
-.qnames .vs{grid-row:2; grid-column:2; font-size:10px; font-weight:900; color:var(--ink3); letter-spacing:.5px; line-height:1; margin:1.5px 0; text-align:center; white-space:nowrap}
+.qnames .vs{grid-row:2; grid-column:2; font-size:.52em; font-weight:900; color:var(--ink3); letter-spacing:.5px; line-height:1; margin:.12em 0; text-align:center; white-space:nowrap}
 .qsub{display:flex; align-items:center; gap:4px; margin-top:2px}
 .qsub:empty{display:none}
 .qtag{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); padding:1px 5px; border-radius:5px; white-space:nowrap}
 .qtag.ev{background:var(--purple); color:#fff}
 .qtag.nocount{background:var(--amberL); color:var(--amber)}
+/* 대진표 번호 — 카드 가운데 빈 자리(이름과 버튼 사이)에 큼지막하게 */
+.qbrk{
+  display:inline-flex; flex-direction:column; align-items:center; justify-content:center; flex:0 0 auto;
+  align-self:center; min-width:52px; padding:3px 8px; border-radius:10px; line-height:1.08;
+  background:var(--amberL); border:1.5px solid var(--amber); color:var(--amber);
+  font-variant-numeric:tabular-nums; letter-spacing:-.4px;
+}
+.qbrk small{font-size:10px; font-weight:900; letter-spacing:-.3px; opacity:.9}
+.qbrk b{font-size:20px; font-weight:900; letter-spacing:-.8px}
 .qact{display:flex; align-items:center; gap:4px; flex:0 0 auto}
 .mini{
   font-family:inherit; font-size:9.5px; font-weight:800; border:1px solid var(--line); background:var(--panel);
@@ -497,10 +504,10 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .mini.inject:disabled{opacity:.4; cursor:not-allowed}
 .mini.ordn{width:16px; padding:3px 0; text-align:center}
 /* 대기열 카드 버튼 — [↑] [투입] [취소] 큼직하게 */
-.qcard .mini{font-size:12.5px; font-weight:800; padding:0 10px; min-height:36px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; letter-spacing:-.3px}
+.qcard .mini{font-size:12.5px; font-weight:800; padding:0 8px; min-height:34px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; letter-spacing:-.3px}
 .qcard .mini.inject{font-weight:900; color:var(--greenD); border-color:var(--greenB); background:var(--greenL)}
 .qcard .mini.inject:disabled{opacity:1; color:var(--ink2); background:var(--panel2); border-color:var(--line2); border-style:dashed; cursor:not-allowed}
-.qcard .mini.ordn{width:34px; padding:0; font-size:14px}
+.qcard .mini.ordn{width:30px; padding:0; font-size:14px}
 .qcard .mini.del:hover{border-color:#dcb1a8; color:var(--red); background:var(--redL)}
 
 /* ---------- 수동 매칭 고정 박스 (우측 대기열 패널 상단) ---------- */
@@ -686,12 +693,13 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
 @media (min-width:901px){
   body.qwide .qlist{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; align-content:start}
   /* 카드 한 장이 3열 폭에 맞게 — 1행 순번+이름·배지, 2행 버튼(카드 전체 폭). 이름과 버튼이 잘리지 않습니다 */
-  body.qwide .qcard{grid-template-columns:24px minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; row-gap:7px; padding:8px 10px 8px 8px}
-  body.qwide .qcard .qmain{align-self:start}
+  body.qwide .qcard{grid-template-columns:24px minmax(0,1fr) auto; grid-template-rows:minmax(0,1fr) auto; row-gap:7px; padding:8px 10px 8px 8px}
+  body.qwide .qcard .qmain{align-self:center}
   body.qwide .qcard .qord{grid-row:1; grid-column:1; align-self:start; margin-top:2px}
   body.qwide .qmain{grid-row:1; grid-column:2}
+  body.qwide .qbrk{grid-row:1; grid-column:3; align-self:center}
   body.qwide .qact{grid-row:2; grid-column:1 / -1; justify-content:flex-end; gap:6px}
-  body.qwide .qnames{font-size:16.5px}
+  body.qwide .qnames{font-size:18px}
   body.qwide .qlist .qempty{grid-column:1 / -1}
 }
 @media (max-width:900px){
@@ -709,14 +717,14 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
   .pgrid{max-height:none; overflow:visible}
   .cklist{max-height:none; overflow:visible}
   .qlist{max-height:none; overflow:visible}
-  .courts{grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(176px,1fr); overflow-x:auto; padding:8px; --courtH:100px}
+  .courts{grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(176px,1fr); overflow-x:auto; padding:8px; --courtH:134px}
   /* 폰에서는 이름 옆 [종료] 버튼이 들어가도록 헤더·버튼을 조금 줄인다 */
   .cnum{font-size:12px; padding:2px 7px}
   .et{font-size:13px}
   .end{font-size:13px; padding:7px 11px; min-height:34px; border-radius:7px}
   .cbody{gap:5px}
   /* 7면 이상(두 줄)은 폰에서 2열 — [종료] 버튼이 들어가도 이름이 잘리지 않게 */
-  .courts[data-rows="2"]{grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-flow:row; grid-auto-columns:auto; overflow-x:visible; --courtH:96px}
+  .courts[data-rows="2"]{grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-flow:row; grid-auto-columns:auto; overflow-x:visible; --courtH:122px}
   .top{padding:7px 9px; padding-top:max(7px, env(safe-area-inset-top))}
   .bt h1{font-size:14.5px}
   .quick{order:3; width:100%}
@@ -1139,7 +1147,7 @@ function save(opt){
 var LS_LIVE = 'signal.badminton.live.v1';
 var LS_SYNC_URL = 'signal.badminton.sync.url';
 var LS_TOUCH = 'signal.badminton.board.updatedAt';   // 이 기기 보드를 마지막으로 실제 조작한 시각
-var SYNC_URL = '';   // 시그널 세트는 공유 저장소를 비워 둡니다 — 다른 보드의 Apps Script 주소를 넣으면 데이터가 섞입니다
+var SYNC_URL = 'https://script.google.com/macros/s/AKfycby3XSj2j-EqFZn0yWVBxNRcxgz0PudICqBgOs5FpaZ38MAMjxoy3YZZB5urOkkydx59/exec';   // 시그널 전용 Apps Script (PROP_KEY=signal_state_v1 · BIG_FILE=signal-badminton-state.json)
 var PAGES_BASE = 'https://tigerttank-coder.github.io/signal-badminton/';   // 회원에게 보내는 현황 페이지 주소
 var bcLive = null;
 var bootDone = false;
@@ -1192,7 +1200,8 @@ function liveSnapshot(){
   });
   var queue = state.queue.map(function(q){
     return { teamA:(q.teamA||[]).map(pk), teamB:(q.teamB||[]).map(pk),
-             event:!!q.event, countGame:q.countGame !== false };
+             event:!!q.event, countGame:q.countGame !== false,
+             mode:q.mode || 'manual', slot:q.slot || null, court:q.court || null };
   });
   var players = state.players.map(function(p){
     return { id:p.id, name:p.name, level:p.level, gender:p.gender, games:p.games||0, status:p.status || 'idle' };
@@ -1263,7 +1272,8 @@ function applyServerState(data, opt){
   });
   var queue = (data.queue || []).map(function(q){
     return { id:uid('q'), teamA:(q.teamA||[]).map(function(p){ return p.id; }), teamB:(q.teamB||[]).map(function(p){ return p.id; }),
-             mode:'manual', event:!!q.event, countGame:q.countGame !== false, createdAt:now() };
+             mode:(q.mode === 'bracket' ? 'bracket' : 'manual'), slot:q.slot || null, court:q.court || null,
+             event:!!q.event, countGame:q.countGame !== false, createdAt:now() };
   });
   var players = data.players.map(function(p){
     return makePlayer({ id:p.id, name:p.name, gender:p.gender, level:p.level, games:p.games, status:'idle' });
@@ -1553,6 +1563,7 @@ function applyQueueWide(){
   }
   var tag = $('#qwideTag');
   if (tag) tag.hidden = !queueWide;
+  try { fitQueueNames(); } catch(e){}   // 폭이 바뀌면 이름 글씨를 다시 맞춥니다
 }
 function setQueueWide(v){
   queueWide = !!v;
@@ -1615,7 +1626,49 @@ function renderCourts(){
     '</div>';
   }).join('');
   wrap.innerHTML = html;
+  fitCourtNames(wrap);
   syncCourtHeights(wrap);
+}
+
+/* ===== v43 — 이름 글씨 최대 확대 =====
+   카드에 잘리지 않고 카드 밖으로 넘치지도 않는 가장 큰 크기를 카드마다 골라 씁니다.
+   (폰·태블릿, 6코트·3코트·두 줄 보기 어디서든 글씨가 새거나 잘리지 않도록 실측으로 정합니다) */
+var FIT_STEPS = [30,28,26,24,23,22,21,20,19,18,17,16,15,14,13];
+function fitTextOver(el){
+  if (el.scrollWidth > el.clientWidth + 1) return true;       // 카드 밖으로 넘침
+  var ns = el.getElementsByClassName('nm');
+  for (var i=0;i<ns.length;i++){
+    if (ns[i].scrollWidth > ns[i].clientWidth + 1) return true;  // 이름이 말줄임으로 잘림
+  }
+  return false;
+}
+function fitOneFont(el, cap){
+  var steps = FIT_STEPS.filter(function(s){ return s <= cap; });
+  if (!steps.length) steps = [FIT_STEPS[FIT_STEPS.length - 1]];
+  for (var i=0;i<steps.length;i++){
+    el.style.fontSize = steps[i] + 'px';
+    if (!fitTextOver(el)) return steps[i];
+  }
+  return steps[steps.length - 1];
+}
+function fitCourtNames(wrap){
+  wrap = wrap || $('#courts');
+  if (!wrap) return;
+  var narrow = (window.innerWidth || 1280) <= 900;
+  var cap = wrap.dataset.rows === '2' ? (narrow ? 21 : 24) : (narrow ? 27 : 30);
+  $$('.court .cn', wrap).forEach(function(el){
+    if (!el.querySelector('.nm')) return;
+    el.style.fontSize = fitOneFont(el, cap) + 'px';
+  });
+}
+function fitQueueNames(){
+  var wrap = $('#queue');
+  if (!wrap) return;
+  var wide = document.body.classList.contains('qwide') && (window.innerWidth || 1280) > 900;
+  var cap = wide ? 26 : 22;
+  $$('.qcard .qnames', wrap).forEach(function(el){
+    el.style.fontSize = fitOneFont(el, cap) + 'px';
+  });
 }
 
 /* 코트 카드 높이를 모두 같게 — 비었을 때와 경기 중이 완전히 같은 높이 */
@@ -1732,16 +1785,17 @@ function renderQueue(){
         '<span class="nm b ' + rowCls + '">' + ns.slice(1).join(' · ') + '</span>';
     };
     var hasEmpty = state.courts.some(function(m){ return !m; });
-    /* 배지는 이벤트·게임수 제외만 — 일반 '수동' 같은 배지로 이름 자리를 잡아먹지 않는다 */
+    /* 배지는 이벤트·게임수 제외만 — 대진표 번호는 카드 가운데(.qbrk)로 옮겼습니다 */
     var tags = (q.event ? '<span class="qtag ev">⚡이벤트</span>' : '') +
-               (q.countGame ? '' : '<span class="qtag nocount">게임수 제외</span>') +
-               (q.mode === 'bracket' ? '<span class="qtag brk">대진표 ' + (q.slot ? q.slot + '-' + q.court : '') + '</span>' : '');
+               (q.countGame ? '' : '<span class="qtag nocount">게임수 제외</span>');
+    var brkNo = q.mode === 'bracket' ? (q.slot ? q.slot + '-' + q.court : '') : '';
     return '<div class="qcard' + (i === 0 ? ' next' : '') + (q.event ? ' ev' : '') + '" data-qid="' + q.id + '">' +
       '<span class="qord">' + (i+1) + '</span>' +
       '<span class="qmain">' +
         '<span class="qnames">' + qrow(q.teamA, 'r1') + '<span class="vs">VS</span>' + qrow(q.teamB, 'r2') + '</span>' +
         '<span class="qsub">' + tags + '</span>' +
       '</span>' +
+      (brkNo ? '<span class="qbrk" title="대진표 ' + brkNo + '"><small>대진표</small><b>' + brkNo + '</b></span>' : '') +
       '<span class="qact">' +
         (i > 0 ? '<button class="mini ordn" data-act="qUp" data-qid="' + q.id + '" title="위로">↑</button>' : '') +
         '<button class="mini inject" data-act="qInject" data-qid="' + q.id + '"' + (hasEmpty ? '' : ' disabled title="빈 코트 없음"') + '>투입</button>' +
@@ -1749,6 +1803,7 @@ function renderQueue(){
       '</span>' +
     '</div>';
   }).join('');
+  fitQueueNames();
 }
 
 function renderFeed(){
@@ -4239,21 +4294,52 @@ function brkRound(c, x, y, w, h, r){
   c.arcTo(x, y, x + w, y, r); c.closePath();
 }
 
+/* 주어진 폭 안에 모두 들어가는 가장 큰 글씨 크기 — 칸 폭에 맞춰 이름을 최대한 크게 */
+function brkFit(c, F, texts, maxW, maxSize, minSize){
+  for (var s = maxSize; s >= minSize; s--){
+    c.font = brkF(F, s, 900);
+    var ok = true;
+    for (var i=0;i<texts.length;i++){
+      if (c.measureText(texts[i]).width > maxW){ ok = false; break; }
+    }
+    if (ok) return s;
+  }
+  return minSize;
+}
+
 function brkBuildCanvas(cur){
   var F = '"Pretendard","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif';
   var C = cur.cfg.courts || state.courtCount;
   var slots = cur.slots, st = cur.stats;
   var SC = 2, pad = 40;
-  var bY = 26, bH = 132, thH = 56, rowH = 92, footH = 84, tw0 = 96;
-  var colW = C <= 6 ? 256 : Math.max(196, 256 - (C - 6) * 10);
+  var bY = 26, bH = 132, footH = 84, tw0 = 104;
+  var colW = C <= 6 ? 250 : Math.max(196, 250 - (C - 6) * 10);
   var W = Math.max(1240, pad * 2 + tw0 + C * colW);
   var tW = W - pad * 2;
   var cw = (tW - tw0) / C;
+  /* 이름·헤더·라운드 글씨 크기 — 칸 폭에 실제로 재어 '잘리지 않는 최대'를 고릅니다 */
+  var mc = document.createElement('canvas').getContext('2d');
+  var nameTexts = [], headTexts = [];
+  for (var si=0; si<slots.length; si++){
+    for (var ci0=0; ci0<C; ci0++){
+      var mm0 = slots[si][ci0];
+      if (!mm0) continue;
+      nameTexts.push(mm0.teamA[0].p.name + ' · ' + mm0.teamA[1].p.name);
+      nameTexts.push(mm0.teamB[0].p.name + ' · ' + mm0.teamB[1].p.name);
+    }
+  }
+  for (var hi0=1; hi0<=C; hi0++) headTexts.push('코트 ' + hi0);
+  var nameF = brkFit(mc, F, nameTexts, cw - 20, 32, 16);
+  var headF = brkFit(mc, F, headTexts, cw - 16, 30, 18);
+  var vsF = Math.max(11, Math.round(nameF * 0.48));
+  var lhF = Math.max(Math.round(nameF * 1.1), Math.round((nameF + vsF) / 2) + 3);
+  var rowH = Math.max(88, Math.round(lhF * 2 + nameF * 1.08 + 18));
+  var thH = Math.max(56, Math.round(headF * 2.06));
+  var timeF = brkFit(mc, F, ['타임'], tw0 - 16, 34, 24);
+  var numF = timeF;
+  var subF = Math.max(12, Math.round(timeF * 0.46));
   var ty = bY + bH + 22;
   var H = ty + thH + slots.length * rowH + footH;
-  var nameF = cw >= 236 ? 21 : (cw >= 200 ? 19 : 17);
-  var vsF = nameF >= 21 ? 12 : 11;
-  var lhF = nameF >= 21 ? 20 : (nameF >= 19 ? 18 : 17);
   var cv = document.createElement('canvas');
   cv.width = Math.round(W * SC); cv.height = Math.round(H * SC);
   var c = cv.getContext('2d');
@@ -4310,9 +4396,9 @@ function brkBuildCanvas(cur){
   c.fillStyle = P.accent;
   c.fillRect(pad, ty, tW, thH);
   c.fillStyle = '#ffffff';
-  c.font = brkF(F, 17, 900);
   c.textBaseline = 'middle';
   c.textAlign = 'center';
+  c.font = brkF(F, headF, 900);
   c.fillText('타임', pad + tw0 / 2, ty + thH / 2);
   for (var i=0;i<C;i++) c.fillText('코트 ' + (i+1), pad + tw0 + cw * i + cw / 2, ty + thH / 2);
   c.textAlign = 'left';
@@ -4329,13 +4415,13 @@ function brkBuildCanvas(cur){
     c.fillStyle = '#f7fafd';
     c.fillRect(pad, y2, tw0, rowH);
     c.fillStyle = P.accent;
-    c.font = brkF(F, 27, 900);
+    c.font = brkF(F, numF, 900);
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.fillText(String(s + 1), pad + tw0 / 2, y2 + rowH / 2 - 10);
+    c.fillText(String(s + 1), pad + tw0 / 2, y2 + rowH / 2 - Math.round(numF * 0.36));
     c.fillStyle = P.ink3;
-    c.font = brkF(F, 13, 800);
-    c.fillText(slots[s].length + '경기', pad + tw0 / 2, y2 + rowH / 2 + 15);
+    c.font = brkF(F, subF, 800);
+    c.fillText(slots[s].length + '경기', pad + tw0 / 2, y2 + rowH / 2 + Math.round(numF * 0.52));
     for (var ci=0; ci<C; ci++){
       var m = slots[s][ci];
       var x2 = pad + tw0 + cw * ci;
@@ -4351,13 +4437,13 @@ function brkBuildCanvas(cur){
       c.textBaseline = 'middle';
       c.fillStyle = P.ink;
       c.font = brkF(F, nameF, 900);
-      c.fillText(brkEll(c, t1, cw - 26, F, nameF, 900), x2 + cw / 2, ccy - lhF);
+      c.fillText(brkEll(c, t1, cw - 20, F, nameF, 900), x2 + cw / 2, ccy - lhF);
       c.fillStyle = P.ink3;
       c.font = brkF(F, vsF, 900);
       c.fillText('VS', x2 + cw / 2, ccy);
       c.fillStyle = P.ink;
       c.font = brkF(F, nameF, 900);
-      c.fillText(brkEll(c, t2, cw - 26, F, nameF, 900), x2 + cw / 2, ccy + lhF);
+      c.fillText(brkEll(c, t2, cw - 20, F, nameF, 900), x2 + cw / 2, ccy + lhF);
     }
     c.textAlign = 'left';
     c.textBaseline = 'alphabetic';
@@ -4383,7 +4469,7 @@ function brkBuildCanvas(cur){
 
   var fy = tblB + 40;
   c.fillStyle = P.ink3;
-  c.font = brkF(F, 15, 700);
+  c.font = brkF(F, 16, 700);
   c.textAlign = 'left';
   var ftxt = '※ 회색 칸은 마지막 타임 자투리  ·  같은 파트너 0 · 연속 출전 최소  ·  인당 ' + gTxt + '게임 · 총 ' + st.total + '경기';
   c.fillText(ftxt, pad, fy);
@@ -5859,7 +5945,7 @@ function bindEvents(){
   var rsT = null;
   window.addEventListener('resize', function(){
     clearTimeout(rsT);
-    rsT = setTimeout(renderCourts, 120);
+    rsT = setTimeout(function(){ renderCourts(); try { fitQueueNames(); } catch(e){} }, 120);
   });
   $('#clock').textContent = fmtClock(new Date());
 }
