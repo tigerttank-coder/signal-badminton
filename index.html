@@ -2114,6 +2114,8 @@ function finishAutoOperate(){
   if (state.feedMode !== 'auto' && !queueWide) return false;
   state.feedMode = 'manual';
   setQueueWide(false);
+  /* 대진표를 하는 동안 다시 켜 두었더라도, 끝난 뒤 대기열 1번이 새 경기로 다시 차지 않게 자동 채우기는 꺼 둔다 */
+  if (state.settings) state.settings.autoFill = false;
   return true;
 }
 
