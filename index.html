@@ -504,9 +504,9 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qtag{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); padding:1px 5px; border-radius:5px; white-space:nowrap}
 .qtag.ev{background:var(--purple); color:#fff}
 .qtag.nocount{background:var(--amberL); color:var(--amber)}
-/* ===== v45 — 자동 모드(자동 투입·자동 운영)에서는 [투입]·[취소]를 숨겨 이름이 그 자리까지 씁니다 ===== */
-body.autoq .qcard .qact .mini.inject, body.autoq .qcard .qact .mini.del{display:none}
-body.autoq .qcard .qact{gap:4px}
+/* ===== v45 — 자동 모드(자동 투입·자동 운영)에서는 [↑]·[투입]·[취소]를 숨겨 이름이 그 자리까지 씁니다 ===== */
+body.autoq .qcard .qact{display:none}
+body.qwide.autoq .qcard{grid-template-rows:minmax(0,1fr); row-gap:0}
 
 .qact{display:flex; align-items:center; gap:4px; flex:0 0 auto}
 .mini{
@@ -1604,7 +1604,7 @@ function setQueueWide(v){
   applyQueueWide();
 }
 /* ===== v45 — 자동 모드 표시 =====
-   대기열 넓게(자동 운영) 또는 자동 투입이면 body.autoq — 대기열 카드의 [투입]·[취소]를 숨깁니다.
+   대기열 넓게(자동 운영) 또는 자동 투입이면 body.autoq — 대기열 카드의 [↑]·[투입]·[취소]를 모두 숨깁니다.
    (코트가 비면 자동으로 들어가므로 손으로 누를 일이 없고, 이름이 그 자리까지 넓게 쓰입니다) */
 function syncAutoQueueClass(){
   var auto = !!queueWide || (state && state.feedMode === 'auto');
