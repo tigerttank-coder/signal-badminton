@@ -2474,11 +2474,16 @@ function openBracketModal(){
   var statBox = $('#brkStat', body);
   var note = $('#brkNote', body);
 
+  /* 이 인원으로 꽉 채울 수 있는 코트 수 — 4명이 한 경기라 12명이면 3면 */
+  function fitCourts(n){
+    return Math.max(1, Math.min(state.courtCount, Math.floor((n || 0) / 4) || 1));
+  }
   function info(){
     var pool = availablePlayers();
+    var C = fitCourts(pool.length);
     $('#brkInfo', body).innerHTML =
       '대진표에 넣을 <b>' + pool.length + '명</b> — 지금 대기 명단에 있는 사람' +
-      '<br>코트 <b>' + state.courtCount + '면</b>' +
+      '<br>코트 <b>' + C + '면</b>' + (C < state.courtCount ? ' (보드 ' + state.courtCount + '면 중 이 인원에 맞춤)' : '') +
       (state.queue.length ? ' · 대기열 <b>' + state.queue.length + '경기</b>는 빼고 짭니다' : '');
     return pool;
   }
@@ -2488,8 +2493,9 @@ function openBracketModal(){
     var games = clamp(parseInt($('#brkGames', body).value, 10) || BRK_SET.games, 3, 12);
     if (pool.length < 4){ $('#brkPlanNote', body).textContent = ''; return; }
     var matches = Math.round(pool.length * games / 4);
-    var t = Math.ceil(matches / state.courtCount) || 1;
-    $('#brkPlanNote', body).innerHTML = '약 <b>' + matches + '경기</b> · 코트 ' + state.courtCount + '면 → <b>' + t + '타임</b>';
+    var C = fitCourts(pool.length);
+    var t = Math.ceil(matches / C) || 1;
+    $('#brkPlanNote', body).innerHTML = '약 <b>' + matches + '경기</b> · 코트 ' + C + '면 → <b>' + t + '타임</b>';
   }
   $('#brkGames', body).addEventListener('input', planNote);
 
@@ -2506,8 +2512,7 @@ function openBracketModal(){
     return out.join('');
   }
 
-  function table(slots){
-    var C = state.courtCount;
+  function table(slots, C){
     var head = '<tr><th>타임</th>';
     for (var i=0;i<C;i++) head += '<th>코트 ' + (i+1) + '</th>';
     head += '</tr>';
@@ -2550,8 +2555,9 @@ function openBracketModal(){
       note.innerHTML = '';
       return;
     }
+    var effC = fitCourts(pool.length);
     var t0 = now();
-    cur = brkBuild(pool, { games: games, mixPct: 0, mode: 'level', courts: state.courtCount });
+    cur = brkBuild(pool, { games: games, mixPct: 0, mode: 'level', courts: effC });
     cur.pool = pool.length;
     var ms = now() - t0;
     if (!cur.slots.length || !cur.stats.total){
@@ -2561,10 +2567,11 @@ function openBracketModal(){
       return;
     }
     statBox.innerHTML = chips(cur.stats);
-    wrap.innerHTML = table(cur.slots);
+    wrap.innerHTML = table(cur.slots, effC);
     var parts = [];
     var st = cur.stats;
     parts.push('전원 같은 레벨로 <b>랜덤</b> 짰어요');
+    if (effC < state.courtCount) parts.push('인원에 맞춰 <b>코트 ' + effC + '면</b>으로 짰어요 (보드는 ' + state.courtCount + '면)');
     parts.push('코트를 비우지 않고 <b>' + st.slots + '타임</b>에 꽉 채웠어요' + (st.empty ? ' (빈 코트 ' + st.empty + '칸)' : ''));
     parts.push('같은 타임에는 한 사람이 한 경기만');
     parts.push('파트너는 ' + (st.partnerRep ? '<b>중복 ' + st.partnerRep + '쌍</b>만 남기고' : '<b>겹치지 않게</b>') + ' 짝지었어요');
