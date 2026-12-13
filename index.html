@@ -894,7 +894,7 @@ var CLUB_SUB = '인천여성 배드민턴 모임';   // 부제 — 상단·인�
 var OLD_CLUB = '배드민턴 게임 매칭';      // 옛 모임 이름 — 저장된 모임 이름은 새 이름으로 바꿉니다
 var LEVELS = ['S','A','B','C','D','E'];
 var LP = {S:6, A:5, B:4, C:3, D:2, E:1};
-var MODE_LABEL = {level:'실력별', mixed:'혼복', mixedlevel:'상·하위', manual:'수동', event:'이벤트', bracket:'대진표'};
+var MODE_LABEL = {level:'자동', mixed:'자동', mixedlevel:'자동', manual:'수동', event:'이벤트', bracket:'대진표'};
 var FEED_HINT = {
   manual:'지금 <b>수동 투입</b> — 대기열 카드의 <b>[투입]</b>을 눌러야 코트로 올라갑니다.',
   auto:'지금 <b>자동 투입</b> — 코트에서 <b>[종료]</b>를 누르면 대기열 1순위가 그 자리로 바로 입장합니다.'
@@ -1742,15 +1742,11 @@ function syncControls(){
   var st = $('#btnSubtitle');
   if (st){
     var sub = state.meeting || '';
-    st.textContent = sub ? sub : '+ 부제목';
+    st.textContent = sub ? sub : '+ 오늘 이름';
     st.classList.toggle('empty', !sub);
-    st.title = sub ? '모임 부제목: ' + sub + ' — 눌러서 바꾸기'
-                   : '눌러서 이번 모임 부제목(예: 12월 송년회) 넣기';
+    st.title = sub ? '오늘 모임 이름: ' + sub + ' — 눌러서 바꾸기'
+                   : '눌러서 오늘 모임 이름(예: 12월 송년회) 넣기';
   }
-  $$('#filters .fgrp').forEach(function(g){
-    var key = g.dataset.filter;
-    $$('.chip', g).forEach(function(c){ c.classList.toggle('on', c.dataset.v === state.ui[key]); });
-  });
 }
 
 /* ------------------------------ 선택 ------------------------------ */
@@ -2256,7 +2252,7 @@ function runAutoMatch(mode){
    ===================================================================== */
 var BRK_LS = 'signal.badminton.bracket.set.v1';
 var BRK_SET = { games: 7, mixedPct: 0, mode: 'level', testMix: 'mix' };
-var BRK_TITLE = '시그널(signal) 인천여성 배드민턴 대진표';
+var BRK_TITLE = '시그널(signal) 대진표';
 /* 이미지(PNG) 색 — 화면 테마와 무관하게 인쇄·공지용으로 같은 색을 씁니다 */
 var BRK_PAL = {
   ink:'#14342a', ink2:'#4c655b', ink3:'#7d938a', line:'#d5e7df', line2:'#e9f2ee',
@@ -4220,8 +4216,7 @@ function brkBuildCanvas(cur){
                 two(nowD.getHours()) + ':' + two(nowD.getMinutes());
   var gTxt = (st.gMin === st.gMax ? st.gMax : st.gMin + '~' + st.gMax);
 
-  var lg = [{ t: '남복', dot: '#3b7ddd' }, { t: '여복', dot: '#e8709f' }];
-  if (st.mixedCount) lg.push({ t: '혼복', dot: '#9b7be0' });
+  var lg = [{ t: '전원 같은 레벨 랜덤', dot: '#a7f3d0' }];
   var chipH = 34, chipGap = 8, dotD = 12;
   c.font = brkF(F, 15, 900);
   var chipW = lg.map(function(x){ return 16 + dotD + 8 + c.measureText(x.t).width + 16; });
@@ -4238,9 +4233,8 @@ function brkBuildCanvas(cur){
   c.fillStyle = 'rgba(255,255,255,.86)';
   c.font = brkF(F, 17, 800);
   var sub1 = (state.meeting ? state.meeting + '  ·  ' : '') + '코트 ' + C + '면  ·  ' + st.players + '명  ·  ' + dateStr;
-  var sub2 = '총 ' + st.total + '경기  ·  ' + st.slots + '타임  ·  인당 ' + gTxt + '게임  ·  남복 ' + st.types.M +
-             ' · 여복 ' + st.types.F + (st.mixedCount ? ' · 혼복 ' + st.mixedCount : '') +
-             '  ·  연속 출전 ' + st.consec + '건';
+  var sub2 = '총 ' + st.total + '경기  ·  ' + st.slots + '타임  ·  인당 ' + gTxt + '게임' +
+             '  ·  파트너 중복 ' + st.partnerRep + '쌍  ·  연속 출전 ' + st.consec + '건';
   c.fillText(sub1, pad + 26, bY + 88);
   c.fillText(sub2, pad + 26, bY + 114);
 
@@ -4336,8 +4330,7 @@ function brkBuildCanvas(cur){
   c.fillStyle = P.ink3;
   c.font = brkF(F, 15, 700);
   c.textAlign = 'left';
-  var ftxt = '※ 색 구분 — 남복 연파랑 · 여복 연분홍' + (st.mixedCount ? ' · 혼복 연보라' : '') +
-    ' · 회색 칸은 마지막 타임 자투리  ·  인당 ' + gTxt + '게임 · 총 ' + st.total + '경기';
+  var ftxt = '※ 회색 칸은 마지막 타임 자투리  ·  같은 파트너 0 · 연속 출전 최소  ·  인당 ' + gTxt + '게임 · 총 ' + st.total + '경기';
   c.fillText(ftxt, pad, fy);
   c.textAlign = 'right';
   c.fillText(CLUB_NAME + ' · ' + CLUB_SUB, W - pad, fy);
