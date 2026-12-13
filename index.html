@@ -1430,12 +1430,10 @@ function normalize(s){
   s.fixedMembers.forEach(function(f){
     if (f.name === '강미래'){
       f.name = '강미례';
-      /* 오늘 입장해 있는 선수 이름도 함께 바꿉니다(고정 멤버로 들어온 사람만) */
-      if (Array.isArray(s.players)) s.players.forEach(function(p){
-        if (p && p.fid === f.id && p.name === '강미래') p.name = '강미례';
-      });
     }
   });
+  /* 오늘 입장해 있는 선수 이름도 함께(서버 현황을 이어받은 기기는 fid 연결이 없어 이름으로 찾습니다) */
+  if (Array.isArray(s.players)) s.players.forEach(function(p){ if (p && p.name === '강미래') p.name = '강미례'; });
   if (!s.fmSig33){
     s.fmSig33 = 1;
     if (!s.fixedMembers.some(function(f){ return f.name === '시그널'; })){
