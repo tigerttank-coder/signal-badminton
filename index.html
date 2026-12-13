@@ -1932,11 +1932,20 @@ function reconcile(){
   if (state.feedMode !== 'auto') return false;
   var moved = false;
   for (var i=0;i<state.courts.length;i++){
-    if (!state.courts[i] && state.queue.length){
-      state.courts[i] = courtFromQueueItem(state.queue.shift());
-      courtEntered(i, state.courts[i]);
-      moved = true;
+    if (state.courts[i] || !state.queue.length) continue;
+    /* 이미 코트에 서 있는 사람이 들어 있는 경기는 당겨오지 않는다 — 같은 사람이 두 코트에 서지 않게 */
+    var onCourt = {};
+    state.courts.forEach(function(m){ if (m) m.teamA.concat(m.teamB).forEach(function(id){ onCourt[id] = 1; }); });
+    var pick = -1;
+    for (var k=0;k<state.queue.length;k++){
+      var q = state.queue[k];
+      if (!q.teamA.concat(q.teamB).some(function(id){ return onCourt[id]; })){ pick = k; break; }
     }
+    if (pick < 0) break;                 // 남은 경기는 코트에 있는 사람을 기다려야 한다
+    var item = state.queue.splice(pick, 1)[0];
+    state.courts[i] = courtFromQueueItem(item);
+    courtEntered(i, state.courts[i]);
+    moved = true;
   }
   if (moved){ save(); render(); }
   return moved;
@@ -2499,12 +2508,12 @@ function openBracketModal(){
   }
   $('#brkGames', body).addEventListener('input', planNote);
 
-  function chips(st){
+  function chips(st, fullCourt){
     var out = [];
     out.push('<span class="k">총 <b>' + st.total + '</b>경기 · <b>' + st.slots + '</b>타임</span>');
     out.push('<span class="' + (st.empty ? 'bad' : 'k') + '">빈 코트 <b>' + st.empty + '</b></span>');
     out.push('<span class="' + (st.gMin === st.gMax ? 'k' : '') + '">인당 <b>' + (st.gMin === st.gMax ? st.gMax : st.gMin + '~' + st.gMax) + '</b>게임</span>');
-    out.push('<span class="' + (st.consec ? 'bad' : 'k') + '">연속 출전 <b>' + st.consec + '</b>건</span>');
+    out.push('<span class="' + (st.consec && !fullCourt ? 'bad' : 'k') + '">연속 출전 <b>' + st.consec + '</b>건' + (st.consec && fullCourt ? ' <small style="font-weight:800;color:var(--ink3)">전원 매 타임</small>' : '') + '</span>');
     out.push('<span class="' + (st.partnerRep ? 'bad' : 'k') + '">파트너 중복 <b>' + st.partnerRep + '</b>쌍</span>');
     out.push('<span>상대 중복 <b>' + st.oppRepPct + '%</b></span>');
     out.push('<span class="' + (st.oppMax > 2 ? 'bad' : 'k') + '">상대 최다 <b>' + st.oppMax + '회</b></span>');
@@ -2566,7 +2575,7 @@ function openBracketModal(){
         '이 인원·코트 수로는 대진표를 짤 수 없어요.<br>코트 수를 줄이거나 인원을 늘려 보세요.</div>';
       return;
     }
-    statBox.innerHTML = chips(cur.stats);
+    statBox.innerHTML = chips(cur.stats, pool.length <= effC * 4);
     wrap.innerHTML = table(cur.slots, effC);
     var parts = [];
     var st = cur.stats;
@@ -2577,7 +2586,11 @@ function openBracketModal(){
     parts.push('파트너는 ' + (st.partnerRep ? '<b>중복 ' + st.partnerRep + '쌍</b>만 남기고' : '<b>겹치지 않게</b>') + ' 짝지었어요');
     parts.push('상대는 가장 많이 만난 사이가 <b>' + st.oppMax + '회</b>' +
                (st.quadMax > 1 ? ', 같은 4명이 <b>' + st.quadMax + '회</b>' : ', 같은 4명이 다시 만난 경기 <b>없음</b>'));
-    if (st.consec) parts.push('<b>연속 출전 ' + st.consec + '건</b> — 인원(' + cur.pool + '명)에 비해 코트가 많아 생긴 최소한이에요. 코트를 줄이거나 인원을 늘리면 0건이 됩니다');
+    if (st.consec){
+      parts.push(pool.length <= effC * 4
+        ? '인원(' + cur.pool + '명)이 코트 ' + effC + '면과 딱 맞아 <b>전원이 매 타임 출전</b>해요 — 인원이 더 많으면 쉬는 타임이 생기고 연속 출전이 0건이 됩니다'
+        : '<b>연속 출전 ' + st.consec + '건</b> — 인원에 비해 코트가 많아 생긴 최소한이에요. 코트를 줄이거나 인원을 늘리면 0건이 됩니다');
+    }
     parts.push('계산 ' + ms + 'ms');
     note.innerHTML = parts.join(' · ') + '.<br>' +
       '마음에 안 들면 <b>🔄 다시 짜기</b>로 새 조합을 뽑고, <b>📥 이미지</b>로 단톡방 공지용 PNG를 받으세요.';
@@ -4419,11 +4432,26 @@ function brkApply(cur, replace){
     });
   });
 
+  /* 대진표가 인원에 맞춰 보드보다 적은 코트로 짜였으면 코트 수도 그 면수로 맞춘다
+     — 6면 보드에 3면짜리 대진표를 넣으면 빈 코트가 다음 타임 경기를 당겨 와 같은 사람이 두 코트에 서게 된다 */
+  var effC = (cur.cfg && cur.cfg.courts) ? cur.cfg.courts : state.courtCount;
+  var shrunk = 0;
+  if (effC < state.courtCount){
+    var busyBeyond = false;
+    for (var cb=effC; cb<state.courts.length; cb++) if (state.courts[cb]) busyBeyond = true;
+    if (!busyBeyond){
+      state.courts.length = effC;
+      state.courtCount = effC;
+      shrunk = effC;
+    }
+  }
   state.lastMode = 'bracket';
   setQueueWide(true);            /* 대진표를 대기열에 등록하면 자동 운영(3열 넓게) 모드로 */
   save(); render();
   if (state.feedMode === 'auto') reconcile();
-  toast('대진표 ' + list.length + '경기를 대기열에 넣고 🗂️ 넓게 보기로 바꿨어요 — [자동 투입]을 켜고 코트 [종료]를 누르면 순서대로 들어갑니다', {kind:'warn', ms:4600});
+  toast('대진표 ' + list.length + '경기를 대기열에 넣고 🗂️ 넓게 보기로 바꿨어요' +
+    (shrunk ? ' · 인원에 맞춰 코트를 ' + shrunk + '면으로 맞췄어요 (⋯ → 코트 수 설정에서 바꿀 수 있어요)' : '') +
+    ' — [자동 투입]을 켜고 코트 [종료]를 누르면 순서대로 들어갑니다', {kind:'warn', ms:5200});
 }
 
 /* ------------------------------ 헤더/설정 동작 ------------------------------ */
