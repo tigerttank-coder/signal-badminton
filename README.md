@@ -57,7 +57,7 @@
 - **⚡ 이벤트**: 4명을 직접 고르거나 랜덤·추천으로 뽑아 이벤트 경기를 만듭니다.
 - **휴식/퇴장**: 카드의 **⋯** 또는 꾹 누르기. 고정 멤버의 '퇴장'은 오늘 입장에서 빠집니다.
 - **⋯ 설정**: 코트 수, 오늘의 통계, 인쇄, CSV 내보내기, 최근 종료 기록, 사용법, 모임 종료(오늘 입장만 비우기 — 고정 멤버 32명은 그대로).
-- **회원 폰 현황(status.html)**: 같은 태블릿에서 연 현황은 바로 보입니다. 다른 폰에서도 보려면 **⋯ → 📡 현황 동기화**에 이 보드 전용 Apps Script 주소를 넣습니다(기본값 비어 있음 — 다른 보드와 섞이지 않게).
+- **회원 폰 현황(status.html)**: 태블릿 보드가 **시그널 전용 Apps Script**(`SYNC_URL` 기본값, `signal_state_v1`)로 현황을 올리면 어느 폰에서든 5초마다 최신 현황이 보입니다. 주소를 잠시 바꿀 때만 **⋯ → 📡 현황 동기화**나 `status.html?sync=…`를 씁니다.
 
 ## 색상 (프레시 코트 그린)
 
@@ -74,8 +74,8 @@
 | --- | --- |
 | localStorage | `signal.badminton.*` (보드 `signal.badminton.board.v1`, 체크인 화면 `signal.badminton.checkin.ui.v1`) |
 | BroadcastChannel | `signal.badminton` |
-| 서비스 워커 캐시 | `signal-badminton-v2` |
-| 공유 저장소(SYNC_URL) | **비어 있음** — 다른 보드의 Apps Script 주소를 넣으면 데이터가 섞입니다 |
+| 서비스 워커 캐시 | `signal-badminton-v3` |
+| 공유 저장소(SYNC_URL) | 시그널 전용 Apps Script `/exec` (Script Properties `signal_state_v1` · Drive `signal-badminton-state.json`) — 다른 보드와 섞이지 않습니다 |
 | 현황 페이지 | `https://tigerttank-coder.github.io/signal-badminton/status.html` |
 | 참가 신청(설문) 시트 | **쓰지 않음** (survey.html 없음) |
 
