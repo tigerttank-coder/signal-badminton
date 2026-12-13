@@ -1424,19 +1424,20 @@ function normalize(s){
       checkedIn: false
     };
   });
-  /* v44~45 — 기본 명단 손질: '강미래' → '강미례', '시그널' 한 명 추가(중복 없이).
-     이미 태블릿에 저장된 명단이나 예전 명단을 쓰는 기기도 새 버전을 열면 그대로 반영됩니다. */
+  /* v44~45 — 기본 명단 손질.
+     ① '강미래' → '강미례' : 예전 명단을 쓰는 기기도 보드를 열면 바로 바뀜(이름은 하나뿐이라 매번 맞춰도 안전).
+     ② '시그널' 한 명 추가 : 한 번만(나중에 직접 지운 사람은 다시 붙지 않음). */
+  s.fixedMembers.forEach(function(f){
+    if (f.name === '강미래'){
+      f.name = '강미례';
+      /* 오늘 입장해 있는 선수 이름도 함께 바꿉니다(고정 멤버로 들어온 사람만) */
+      if (Array.isArray(s.players)) s.players.forEach(function(p){
+        if (p && p.fid === f.id && p.name === '강미래') p.name = '강미례';
+      });
+    }
+  });
   if (!s.fmSig33){
     s.fmSig33 = 1;
-    s.fixedMembers.forEach(function(f){
-      if (f.name === '강미래'){
-        f.name = '강미례';
-        /* 오늘 입장해 있는 선수 이름도 함께 바꿉니다(고정 멤버로 들어온 사람만) */
-        if (Array.isArray(s.players)) s.players.forEach(function(p){
-          if (p && p.fid === f.id && p.name === '강미래') p.name = '강미례';
-        });
-      }
-    });
     if (!s.fixedMembers.some(function(f){ return f.name === '시그널'; })){
       s.fixedMembers.push({ id: 'fm33', name: '시그널', checkedIn: false });
     }
