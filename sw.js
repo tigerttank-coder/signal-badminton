@@ -1,13 +1,13 @@
-/* 시그널(signal) 인천여성 배드민턴 모임 — 게임 매칭 보드 · 오프라인 실행용 서비스 워커 (v3)
+/* 시그널(signal) 인천여성 배드민턴 모임 — 게임 매칭 보드 · 오프라인 실행용 서비스 워커 (v4)
    ------------------------------------------------------------------
    · 이 보드는 내멋대로78·일반용 세트와 저장소·데이터가 완전히 분리된 세 번째 세트입니다.
-   · 캐시 이름은 signal-badminton-v3 하나만 씁니다(다른 보드의 캐시와 섞이지 않습니다).
+   · 캐시 이름은 signal-badminton-v4 하나만 씁니다(다른 보드의 캐시와 섞이지 않습니다).
    · 화면(index.html·status.html)은 항상 네트워크에서 새로 받고, 성공하면 캐시를 갈아 끼우며,
      오프라인일 때만 캐시본을 씁니다. 설치 즉시 skipWaiting, 활성화 때 예전 캐시 정리 + clients.claim().
 */
 
-const VERSION = 'v3';
-const CACHE = 'signal-badminton-v3';
+const VERSION = 'v4';
+const CACHE = 'signal-badminton-v4';
 
 const PAGES = ['./index.html', './status.html'];
 const ASSETS = [

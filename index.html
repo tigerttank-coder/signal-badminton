@@ -241,8 +241,10 @@ h1,h2,h3,p{margin:0}
 .btn:disabled, .btn[disabled]{opacity:.42; cursor:not-allowed}
 
 /* ---------- 코트 줄 ---------- */
+/* 코트 수만큼 열을 잡아 화면 가로를 꽉 채웁니다(시그널은 주로 4면 이하로 운영).
+   renderCourts()가 --cols = 코트 수(7면 이상은 두 줄)로 넣어 줍니다 — 4면이면 4열로 폭이 넓어집니다. */
 .courts{
-  display:grid; grid-template-columns:repeat(6,minmax(0,1fr));
+  display:grid; grid-template-columns:repeat(var(--cols,6),minmax(0,1fr));
   gap:8px; padding:8px 10px; background:var(--bg); border-bottom:2px solid var(--line);
   flex:0 0 auto; --courtH:158px;
 }
@@ -309,11 +311,22 @@ h1,h2,h3,p{margin:0}
   .evbadge{background:var(--panel); border-color:var(--purpleB); color:var(--purple)}
   .qcard.next{border-color:#4a4034}
 }
-/* 코트 본문 — 팀 이름(팀1/VS/팀2)은 카드 폭을 다 쓰고, [종료] 버튼은 그 아래 오른쪽 끝.
-   (이름 글씨를 최대한 키우려고 버튼을 이름 옆이 아니라 아래 줄로 내렸습니다) */
+/* 코트 본문 — 폰은 좁아서 팀 이름 아래 오른쪽 끝에 [종료].
+   태블릿(넓은 카드)은 이름 왼쪽 · [종료] 오른쪽 큰 버튼의 2단으로 폅니다. */
 .cbody{flex:1 1 auto; min-height:0; min-width:0; display:flex; flex-direction:column; align-items:stretch; gap:3px}
 .cbody .cn{flex:0 1 auto; min-width:0; margin:auto 0}
 .cbody .end{flex:0 0 auto; align-self:flex-end}
+/* ===== v44 — 태블릿 한 줄 코트: 이름은 왼쪽, [종료]는 오른쪽 큼직한 버튼 ===== */
+@media (min-width:901px){
+  .courts[data-rows="1"]{--courtH:172px}
+  .courts[data-rows="1"] .cbody{flex-direction:row; align-items:center; gap:10px}
+  .courts[data-rows="1"] .cbody .cn{flex:1 1 auto; margin:0}
+  .courts[data-rows="1"] .cbody .end{
+    align-self:center; flex:0 0 auto; min-width:88px; min-height:60px;
+    font-size:17px; padding:10px 18px; border-radius:11px; letter-spacing:-.3px;
+    box-shadow:0 4px 12px -6px rgba(224,90,71,.6);
+  }
+}
 .cn{font-weight:900; letter-spacing:-.4px; line-height:1.28; min-width:0; display:grid;
   grid-template-columns:minmax(0,auto) auto minmax(0,auto); grid-template-rows:auto auto auto;
   justify-content:center; align-items:center; column-gap:2px; font-size:clamp(15px,1.55vw,26px)}
@@ -461,7 +474,7 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qlist{flex:1 1 auto; overflow:auto; min-height:0; padding:7px; display:flex; flex-direction:column; gap:5px; overscroll-behavior:contain}
 .qempty{margin:auto; text-align:center; color:var(--ink3); font-size:12px; font-weight:600; padding:20px 14px; line-height:1.7}
 .qcard{
-  display:grid; grid-template-columns:20px minmax(0,1fr) auto auto; align-items:center; gap:6px;
+  display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:6px;
   padding:6px 7px 6px 6px; border:1px solid var(--line); border-radius:10px; background:var(--panel);
 }
 .qcard.next{border-color:var(--greenB); background:var(--greenL)}
@@ -485,15 +498,6 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qtag{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); padding:1px 5px; border-radius:5px; white-space:nowrap}
 .qtag.ev{background:var(--purple); color:#fff}
 .qtag.nocount{background:var(--amberL); color:var(--amber)}
-/* 대진표 번호 — 카드 가운데 빈 자리(이름과 버튼 사이)에 큼지막하게 */
-.qbrk{
-  display:inline-flex; flex-direction:column; align-items:center; justify-content:center; flex:0 0 auto;
-  align-self:center; min-width:52px; padding:3px 8px; border-radius:10px; line-height:1.08;
-  background:var(--amberL); border:1.5px solid var(--amber); color:var(--amber);
-  font-variant-numeric:tabular-nums; letter-spacing:-.4px;
-}
-.qbrk small{font-size:10px; font-weight:900; letter-spacing:-.3px; opacity:.9}
-.qbrk b{font-size:20px; font-weight:900; letter-spacing:-.8px}
 .qact{display:flex; align-items:center; gap:4px; flex:0 0 auto}
 .mini{
   font-family:inherit; font-size:9.5px; font-weight:800; border:1px solid var(--line); background:var(--panel);
@@ -692,12 +696,11 @@ body.qwide .mfix{display:none}
 body.qwide aside.panel.queue{grid-column:1 / -1}
 @media (min-width:901px){
   body.qwide .qlist{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; align-content:start}
-  /* 카드 한 장이 3열 폭에 맞게 — 1행 순번+이름·배지, 2행 버튼(카드 전체 폭). 이름과 버튼이 잘리지 않습니다 */
-  body.qwide .qcard{grid-template-columns:24px minmax(0,1fr) auto; grid-template-rows:minmax(0,1fr) auto; row-gap:7px; padding:8px 10px 8px 8px}
+  /* 카드 한 장이 3열 폭에 맞게 — 1행 순번+이름, 2행 버튼(카드 전체 폭). 이름이 카드 폭을 다 씁니다 */
+  body.qwide .qcard{grid-template-columns:24px minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; row-gap:7px; padding:8px 10px 8px 8px}
   body.qwide .qcard .qmain{align-self:center}
   body.qwide .qcard .qord{grid-row:1; grid-column:1; align-self:start; margin-top:2px}
   body.qwide .qmain{grid-row:1; grid-column:2}
-  body.qwide .qbrk{grid-row:1; grid-column:3; align-self:center}
   body.qwide .qact{grid-row:2; grid-column:1 / -1; justify-content:flex-end; gap:6px}
   body.qwide .qnames{font-size:18px}
   body.qwide .qlist .qempty{grid-column:1 / -1}
@@ -841,7 +844,7 @@ table.brk td.bc.x{background:var(--purpleL)}
     <button class="btn autotoggle" id="btnAuto" type="button" title="자동 매칭 대진표 창 열기 — 입장한 전원을 같은 레벨로 랜덤하게 짭니다"><span aria-hidden="true">🤖</span> 자동매칭</button>
     <button class="btn" id="btnAdd">+ 선수 추가</button>
     <button class="btn" id="btnEvent">⚡ 이벤트</button>
-    <button class="btn check" id="btnCheck" title="고정 멤버 입장 줄을 엽니다 — 이름을 한 번 누르면 오늘 입장">👥 입장 <b id="checkCount">0/32</b></button>
+    <button class="btn check" id="btnCheck" title="고정 멤버 입장 줄을 엽니다 — 이름을 한 번 누르면 오늘 입장">👥 입장 <b id="checkCount">0/33</b></button>
     <button class="btn voice" id="btnVoice" title="코트 입장을 음성으로 알려줍니다">🔊 음성</button>
     <button class="btn icon" id="btnMore" aria-label="설정" title="설정">⋯</button>
   </div>
@@ -1404,7 +1407,7 @@ function normalize(s){
   if (typeof s.settings.voice !== 'boolean') s.settings.voice = true;
   if (typeof s.settings.autoFill !== 'boolean') s.settings.autoFill = false;
   if (!Array.isArray(s.history)) s.history = [];
-  /* 고정 멤버 — 저장본이 없으면 시그널 32명으로 시작한다 */
+  /* 고정 멤버 — 저장본이 없으면 시그널 33명으로 시작한다 */
   if (!Array.isArray(s.fixedMembers)) s.fixedMembers = defaultFixedMembers();
   s.fixedMembers = s.fixedMembers.filter(function(f){ return f && typeof f === 'object' && f.name; }).map(function(f, i){
     return {
@@ -1413,6 +1416,17 @@ function normalize(s){
       checkedIn: false
     };
   });
+  /* v44 — 기본 명단에 '시그널' 한 명 추가.
+     예전 기본 명단(32명)을 손대지 않고 그대로 쓰던 기기에만 한 번 붙인다(직접 고친 명단은 건드리지 않음). */
+  if (!s.fmSig33){
+    s.fmSig33 = 1;
+    var def32 = SIGNAL_MEMBERS.filter(function(n){ return n !== '시그널'; });
+    var curNames = s.fixedMembers.map(function(f){ return f.name; });
+    if (curNames.length === 32 && curNames.indexOf('시그널') < 0 &&
+        def32.every(function(n){ return curNames.indexOf(n) >= 0; })){
+      s.fixedMembers.push({ id: 'fm33', name: '시그널', checkedIn: false });
+    }
+  }
   s.ui = s.ui || {};
   s.ui.sort = s.ui.sort || 'games';
   s.players = s.players.map(function(p){
@@ -1715,7 +1729,7 @@ function renderWaiting(){
   if (!list.length){
     var msg;
     if (pullPending) msg = '다른 기기에서 하던 모임이 있는지 확인하는 중이에요…<br>잠시만 기다려 주세요.';
-    else if (!state.players.length) msg = '오늘 입장한 사람이 없어요.<br>위의 <b>고정 멤버</b>에서 이름을 <b>한 번</b> 누르면 입장합니다.<br>당일 게스트는 <b>[+ 선수 추가]</b>로 넣을 수 있어요.';
+    else if (!state.players.length) msg = '오늘 입장한 사람이 없어요.<br>위의 <b>고정 멤버</b>에서 이름을 <b>한 번</b> 누르면 입장합니다.<br>당일 게스트는 <b>[+ 선수 추가]</b>로 넣을 수 있어요(이름 끝에 <b>G</b>가 붙습니다).';
     else if (!pool.length) msg = '지금 뛸 수 있는 사람이 없어요.<br>코트가 모두 차 있거나 대기열에 들어가 있어요.';
     else msg = '지금 뛸 수 있는 사람이 없어요.';
     wrap.innerHTML = '<div class="empty-note">' + msg + '</div>';
@@ -1785,17 +1799,15 @@ function renderQueue(){
         '<span class="nm b ' + rowCls + '">' + ns.slice(1).join(' · ') + '</span>';
     };
     var hasEmpty = state.courts.some(function(m){ return !m; });
-    /* 배지는 이벤트·게임수 제외만 — 대진표 번호는 카드 가운데(.qbrk)로 옮겼습니다 */
+    /* 배지는 이벤트·게임수 제외만 — 대진표 번호 배지는 v44에서 완전히 뺐습니다(이름이 카드 폭을 다 씀) */
     var tags = (q.event ? '<span class="qtag ev">⚡이벤트</span>' : '') +
                (q.countGame ? '' : '<span class="qtag nocount">게임수 제외</span>');
-    var brkNo = q.mode === 'bracket' ? (q.slot ? q.slot + '-' + q.court : '') : '';
     return '<div class="qcard' + (i === 0 ? ' next' : '') + (q.event ? ' ev' : '') + '" data-qid="' + q.id + '">' +
       '<span class="qord">' + (i+1) + '</span>' +
       '<span class="qmain">' +
         '<span class="qnames">' + qrow(q.teamA, 'r1') + '<span class="vs">VS</span>' + qrow(q.teamB, 'r2') + '</span>' +
         '<span class="qsub">' + tags + '</span>' +
       '</span>' +
-      (brkNo ? '<span class="qbrk" title="대진표 ' + brkNo + '"><small>대진표</small><b>' + brkNo + '</b></span>' : '') +
       '<span class="qact">' +
         (i > 0 ? '<button class="mini ordn" data-act="qUp" data-qid="' + q.id + '" title="위로">↑</button>' : '') +
         '<button class="mini inject" data-act="qInject" data-qid="' + q.id + '"' + (hasEmpty ? '' : ' disabled title="빈 코트 없음"') + '>투입</button>' +
@@ -4586,7 +4598,7 @@ function openPlayerForm(p){
   var body = document.createElement('div');
   body.innerHTML =
     '<div class="field"><label>이름</label><input id="fName" maxlength="12" placeholder="예: 김은정" value="' + esc(cur.name) + '"></div>' +
-    (isNew ? '<p class="note" style="margin-top:6px">오늘만 오는 게스트도 <b>이름만</b> 넣으면 바로 대기 명단에 들어갑니다.</p>' : '');
+    (isNew ? '<p class="note" style="margin-top:6px">오늘만 오는 게스트도 <b>이름만</b> 넣으면 바로 대기 명단에 들어갑니다.<br>넣은 이름 끝에는 자동으로 <b>G</b>가 붙어 게스트임이 한눈에 보입니다(예: 김은정 → 김은정G).</p>' : '');
   var m = openModal({
     title: isNew ? '선수(게스트) 추가' : '이름 수정',
     body: body,
@@ -4598,7 +4610,9 @@ function openPlayerForm(p){
           var taken = {};
           state.players.forEach(function(x){ if (x !== p) taken[baseName(x.name)] = 1; });
           fixedMembers().forEach(function(x){ if (!p || p.fid !== x.id) taken[baseName(x.name)] = 1; });
-          var nm = uniqueName(name, taken);
+          /* 새로 추가하는 사람과 게스트(고정 멤버가 아닌 사람)는 이름 끝에 G */
+          var isGuest = isNew ? true : !p.fid;
+          var nm = isGuest ? uniqueGuestName(name, taken) : uniqueName(name, taken);
           if (isNew){
             state.players.push(makePlayer({ name: nm, games: 0 }));
             save(); render();
@@ -4886,10 +4900,28 @@ function uniqueName(base, taken){
   while (taken[b + i]) i++;
   return b + i;
 }
+/* ===== v44 — 게스트(그날 추가 등록자)는 이름 맨 끝에 G =====
+   · [+ 선수 추가]로 넣은 사람은 저장되는 이름 자체가 '홍길동G' — 네임카드·코트·대기열·회원 현황 어디서나 G로 보입니다.
+   · 고정 멤버(체크인)는 원래 이름 그대로입니다.
+   · 이미 G로 끝나는 이름은 그대로 두고, 같은 이름이 있으면 숫자를 넣어도 끝은 G로 맞춥니다(홍길동2G). */
+function guestName(raw){
+  var b = String(raw == null ? '' : raw).trim();
+  if (!b) return b;
+  if (/G$/.test(b)) return b.slice(0, 12);
+  return b.slice(0, 11) + 'G';
+}
+function uniqueGuestName(raw, taken){
+  var nm = guestName(raw);
+  if (!taken[nm]) return nm;
+  var stem = nm.replace(/G$/, '');
+  var i = 2;
+  while (taken[stem + i + 'G']) i++;
+  return stem + i + 'G';
+}
 
 /* =====================================================================
    고정 멤버 · 오늘 입장(체크인)
-   - 모임 사람 32명은 state.fixedMembers 에 한 번만 등록해 두고,
+   - 모임 사람 33명은 state.fixedMembers 에 한 번만 등록해 두고,
      왼쪽 패널에서 이름을 한 번 누르면 '오늘 입장'이 되어 대기 명단(state.players)에 들어갑니다.
    - 대기 명단에 들어간 사람만 코트·대기열·자동 매칭에 참여합니다.
    - 목록에서 급수 배지(S·A·B·C·D·E)를 누르면 그 자리에서 급수를 바꿀 수 있습니다.
@@ -4907,11 +4939,12 @@ try {
 } catch(e){}
 function saveCkUi(){ try { localStorage.setItem(LS_CK_UI, JSON.stringify({ tab: ckTab, open: ckOpen })); } catch(e){} }
 
-/* 시그널 인천여성 배드민턴 모임 — 처음 열 때 들어 있는 고정 멤버 32명 (급수는 현장에서 눌러 바꿉니다) */
+/* 시그널 인천여성 배드민턴 모임 — 처음 열 때 들어 있는 고정 멤버 33명 (급수는 현장에서 눌러 바꿉니다)
+   마지막 '시그널'은 v44에서 한 명 더 추가한 자리입니다. */
 var SIGNAL_MEMBERS = ['강미래','구지원','권미정','김미숙','김선화','김연미','김윤정','나보영',
   '박선자','박선화','여진희','오경숙','이경춘','이미란','이미숙','이윤희',
   '이은영','임지영','임혜영','장영선','장영순','장은정','전영숙','전혜정',
-  '정순기','정지영','조영순','진현희','최인순','최현정','최효림','허혜정'];
+  '정순기','정지영','조영순','진현희','최인순','최현정','최효림','허혜정','시그널'];
 function defaultFixedMembers(){
   return SIGNAL_MEMBERS.map(function(n, i){
     return { id: 'fm' + (i+1), name: n, checkedIn: false };
@@ -5758,7 +5791,7 @@ function openHelp(){
       '<li>위쪽 <b>[🔊 음성]</b>을 누르면 끄고 켤 수 있어요(끈 상태는 이 기기에 저장).</li>' +
       '<li>입장한 코트는 <b>초록 테두리로 반짝</b>이고, 15분이 넘으면 <b>빨간 테두리</b>로 바뀍니다.</li></ul>' +
       '<b>⑧ 고정 멤버 입장 👥</b>' +
-      '<ul><li>왼쪽 패널 위쪽 <b>고정 멤버</b>에 모임 사람 32명이 들어 있어요. <b>이름을 한 번 누르면 오늘 입장</b>, 한 번 더 누르면 퇴장입니다.</li>' +
+      '<ul><li>왼쪽 패널 위쪽 <b>고정 멤버</b>에 모임 사람 33명이 들어 있어요. <b>이름을 한 번 누르면 오늘 입장</b>, 한 번 더 누르면 퇴장입니다.</li>' +
       '<li><b>오늘 입장</b> 탭은 오늘 나온 사람만 보여 줍니다. <b>＋ 멤버 등록</b>에서 여러 줄 붙여넣기·개별 추가·수정·삭제를 할 수 있어요.</li>' +
       '<li>이름 옆 <b>급수 배지(S·A·B·C·D·E)</b>를 누르면 그 자리에서 급수를 바꿉니다 — 바꾼 급수는 대기 명단과 대진표에 바로 반영됩니다.</li></ul>' +
       '<b>⑨ 자동 채우기 · 통계 · 인쇄 · 내보내기</b>' +

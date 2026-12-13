@@ -266,16 +266,6 @@ h1,h2,p{margin:0}
 }
 .qsub:empty{display:none}
 .qcard:has(.qsub:not(:empty)) .qnames{padding-left:56px; padding-right:56px}
-/* 대진표 번호 — 카드 오른쪽(이름과 카드 끝 사이) 빈자리에 큼지막하게 */
-.qbrk{
-  display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
-  min-width:58px; padding:3px 8px; border-radius:10px; line-height:1.08;
-  background:var(--amberL); border:1.5px solid var(--amber); color:var(--amber);
-  font-variant-numeric:tabular-nums; letter-spacing:-.4px;
-}
-.qbrk small{font-size:10px; font-weight:900; letter-spacing:-.3px; opacity:.9}
-.qbrk b{font-size:22px; font-weight:900; letter-spacing:-.8px}
-.qcard:has(.qbrk) .qnames{padding-right:86px}
 .qtag{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); padding:1px 5px; border-radius:5px; white-space:nowrap}
 .qtag.ev{background:var(--purple); color:#fff}
 .qtag.nocount{background:var(--amberL); color:var(--amber)}
@@ -771,7 +761,22 @@ function fitOne(el, cap){
   }
   return steps[steps.length - 1];
 }
+/* 코트는 코트 수만큼 폭을 나눠 화면 가로를 꽉 채웁니다 — 태블릿·PC에서 4면이면 4열로 넓게 */
+function courtCols(n){
+  var w = window.innerWidth || document.documentElement.clientWidth || 1024;
+  if (!n) return 1;
+  if (w >= 760) return n <= 4 ? n : 3;      // 4면까지 한 줄 꽉 차게 · 5면 이상은 3열
+  if (w >= 620) return Math.min(n, 3);
+  return Math.min(n, 2);
+}
+function applyCourtCols(n){
+  var w = $('#courts');
+  if (!w) return;
+  if (n == null) n = snap ? (snap.courtCount || (snap.courts || []).length || 0) : 0;
+  w.style.gridTemplateColumns = 'repeat(' + courtCols(n) + ',minmax(0,1fr))';
+}
 function fitNames(){
+  applyCourtCols();
   var wide = window.innerWidth >= 760;
   var cw = $('#courts');
   if (cw) $$('.cn', cw).forEach(function(el){
@@ -794,6 +799,7 @@ function renderCourts(){
       '태블릿에서 게임보드를 열면 <b>코트·대기열</b>이 여기에 실시간으로 나타납니다.' + '</div>';
     return;
   }
+  applyCourtCols(n);
   var mineCourt = 0;
   var loc = locate();
   if (loc.where === 'court') mineCourt = loc.court;
@@ -843,11 +849,11 @@ function renderQueue(){
                (q.event ? '<span class="qtag ev">⚡이벤트</span>' : '') +
                (q.countGame === false ? '<span class="qtag nocount">게임수 제외</span>' : '') +
                (i === 0 ? '<span class="qtag now">다음 입장</span>' : '');
-    var brkNo = q.mode === 'bracket' ? (q.slot ? q.slot + '-' + q.court : '') : '';
+    /* 대진표 번호 배지는 v4에서 없앴습니다 — 대기열에는 이름만 크게 보입니다 */
     return '<div class="qcard' + (i===0?' next':'') + (q.event?' ev':'') + (mine?' me':'') + '">' +
       '<span class="qord">' + (i+1) + '</span>' +
       '<div class="qmain"><div class="qnames">' + courtRow(q.teamA, 'r1') + '<span class="vs">VS</span>' + courtRow(q.teamB, 'r2') + '</div></div>' +
-      '<div class="qsub">' + (brkNo ? '<span class="qbrk"><small>대진표</small><b>' + brkNo + '</b></span>' : '') + tags + '</div>' +
+      '<div class="qsub">' + tags + '</div>' +
     '</div>';
   }).join('');
   fitNames();
