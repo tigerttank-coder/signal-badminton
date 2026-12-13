@@ -570,6 +570,7 @@ body.autoq .qcard .qact{gap:4px}
   animation:tin .16s ease-out;
 }
 .toast.err{background:rgba(122,29,22,.95)}
+.toast.ok{background:rgba(13,92,58,.95)}
 .toast.out{opacity:0; transform:translateY(4px); transition:opacity .24s, transform .24s}
 @keyframes tin{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
 
@@ -1209,6 +1210,7 @@ function liveSnapshot(){
   var courts = state.courts.map(function(m){
     if (!m) return null;
     return { startedAt:m.startedAt || now(), event:!!m.event, countGame:m.countGame !== false,
+             mode:m.mode || 'manual', slot:m.slot || null,
              teamA:(m.teamA||[]).map(pk), teamB:(m.teamB||[]).map(pk) };
   });
   var queue = state.queue.map(function(q){
@@ -1281,7 +1283,8 @@ function applyServerState(data, opt){
   var courts = (data.courts || []).map(function(m){
     if (!m) return null;
     return { teamA:(m.teamA||[]).map(function(p){ return p.id; }), teamB:(m.teamB||[]).map(function(p){ return p.id; }),
-             startedAt:m.startedAt || now(), event:!!m.event, countGame:m.countGame !== false, mode:'manual' };
+             startedAt:m.startedAt || now(), event:!!m.event, countGame:m.countGame !== false,
+             mode:(m.mode === 'bracket' ? 'bracket' : 'manual'), slot:m.slot || null };
   });
   var queue = (data.queue || []).map(function(q){
     return { id:uid('q'), teamA:(q.teamA||[]).map(function(p){ return p.id; }), teamB:(q.teamB||[]).map(function(p){ return p.id; }),
@@ -1482,7 +1485,7 @@ function normalize(s){
 function toast(msg, opt){
   opt = opt || {};
   var kind = opt.kind || '';
-  if (kind !== 'err' && kind !== 'warn') return;
+  if (kind !== 'err' && kind !== 'warn' && kind !== 'ok') return;
   var wrap = $('#toasts');
   var el = document.createElement('div');
   el.className = 'toast ' + kind;
@@ -2083,6 +2086,9 @@ function fillQueue(goal){
   if (!state.settings || !state.settings.autoFill) return 0;
   /* 대진표가 대기열에 있으면 임의 경기를 끼워 넣지 않는다 — 순서가 흐트러진다 */
   if (state.queue.some(function(q){ return q.mode === 'bracket'; })) return 0;
+  /* 코트에 대진표 경기가 서 있으면(대기열은 이미 비었어도) 새 경기를 만들지 않는다
+     — 대진표가 끝난 뒤 남은 사람으로 대기열 1번이 계속 다시 차던 문제 방지 */
+  if (state.courts.some(function(c){ return c && c.mode === 'bracket'; })) return 0;
   var target = goal || 6, added = 0, guard = 0;
   while (state.queue.length < target && guard++ < 12){
     var r = generateMatch(state.lastMode || 'level');
@@ -2096,6 +2102,19 @@ function fillQueue(goal){
     added++;
   }
   return added;
+}
+
+/* 자동 운영(대진표)이 모두 끝났는지 — 대기열과 코트가 모두 비었는데 입장 선수가 남아 있으면
+   🗂️ 넓게 보기(자동 운영)를 풀고 수동 투입으로 넘어가, 왼쪽 대기 명단과 수동 매칭 박스가 바로 보이게 합니다.
+   영근 님 요청(v6): "자동 대진이 다 끝나면 자동으로 수동 매칭 화면으로" */
+function finishAutoOperate(){
+  if (!state || !state.players.length) return false;
+  if (state.queue.length) return false;
+  if (state.courts.some(function(c){ return !!c; })) return false;
+  if (state.feedMode !== 'auto' && !queueWide) return false;
+  state.feedMode = 'manual';
+  setQueueWide(false);
+  return true;
 }
 
 /* 경기 종료 — 잘못 투입해 바로 내린 경기는 게임 수에 넣지 않는다(5분 미만) */
@@ -2135,8 +2154,17 @@ function endCourt(idx){
     courtEntered(idx, state.courts[idx]);
     filled = idx;
   }
-  if (state.settings.autoFill) fillQueue(6);
+  /* 대진표 경기를 끝냈거나 다른 코트에 대진표 경기가 아직 남아 있으면 6경기 자동 채우기를 하지 않는다
+     — 대진표 순서는 대진표대로만 흘러야 하고, 끝나면 대기열은 빈 채로 깔끔히 마무리된다 */
+  var bracketLeft = state.courts.some(function(c){ return c && c.mode === 'bracket'; });
+  if (state.settings.autoFill && m.mode !== 'bracket' && !bracketLeft) fillQueue(6);
+  /* 대진표 마지막 경기였고 대기열·코트가 모두 비었으면 수동 매칭 화면으로 넘어갑니다 */
+  var autoDone = (m.mode === 'bracket') ? finishAutoOperate() : false;
   save(); render();
+  if (autoDone){
+    toast('자동대진이 완료되었습니다.', { kind:'ok', ms:4000 });
+    speak('자동대진이 완료되었습니다. 수동 매칭으로 바뀌었습니다.');
+  }
 }
 
 /* [종료] 실수 방지 — 코트 번호·4명 이름·경과 시간을 보여 주고 [경기 종료]를 눌러야 실제로 끝난다 */
@@ -2162,7 +2190,9 @@ function confirmEndCourt(idx){
       '<p class="note" style="margin:0;text-align:center">' +
         (state.feedMode === 'auto' && state.queue.length
           ? '종료하면 <b>대기열 1순위가 ' + (idx+1) + '번 코트로 바로 입장</b>합니다.'
-          : '종료하면 이 4명은 대기 명단으로 돌아갑니다.') +
+          : (m.mode === 'bracket' && !state.queue.length && state.courts.filter(function(c){ return !!c; }).length <= 1
+              ? '대진표 <b>마지막 경기</b>예요. 종료하면 <b>수동 매칭</b> 화면으로 돌아갑니다.'
+              : '종료하면 이 4명은 대기 명단으로 돌아갑니다.')) +
       '</p>' +
     '</div>';
   askConfirm({
@@ -2183,7 +2213,12 @@ function cancelCourt(idx){
     if (!yes) return;
     pushUndo();
     state.courts[idx] = null;
+    var autoDone = (m.mode === 'bracket') ? finishAutoOperate() : false;
     save(); render();
+    if (autoDone){
+      toast('자동대진이 완료되었습니다.', { kind:'ok', ms:4000 });
+      speak('자동대진이 완료되었습니다. 수동 매칭으로 바뀌었습니다.');
+    }
   });
 }
 
@@ -4541,8 +4576,9 @@ function brkAskRegister(cur, after){
   var qn = state.queue.length;
   var body = '<p class="note">생성된 <b>' + total + '경기</b>를 대진 순서(<b>타임 1 → ' + cur.slots.length + '</b>) 그대로 매칭 대기열에 넣습니다.' +
     (qn ? '<br>지금 대기열에 <b>' + qn + '경기</b>가 있어요.' : '') +
-    '<br><br>등록하면 매칭 대기열이 <b>3열 넓게 보기</b>로 바뀝니다.' +
-    '<br>등록한 뒤 <b>자동 투입</b>을 켜고 코트에서 <b>[종료]</b>를 누르면 대진표 순서대로 코트에 들어갑니다.</p>';
+    '<br><br>등록하면 매칭 대기열이 <b>3열 넓게 보기</b>·<b>자동 투입</b>으로 바뀝니다.' +
+    '<br>코트에서 <b>[종료]</b>를 누르면 대진표 순서대로 다음 경기가 들어갑니다.' +
+    '<br>대진표가 모두 끝나면 자동으로 <b>수동 매칭</b> 화면으로 돌아옵니다.</p>';
   openModal({
     title: '🚀 대진표대로 대기열 등록',
     body: body,
@@ -4605,11 +4641,15 @@ function brkApply(cur, replace){
   }
   state.lastMode = 'bracket';
   setQueueWide(true);            /* 대진표를 대기열에 등록하면 자동 운영(3열 넓게) 모드로 */
+  state.feedMode = 'auto';       /* 코트 [종료] 때 대진표 순서대로 바로 들어가게 자동 투입으로 */
+  /* 대진표 순서가 흐트러지지 않게 '6경기 자동 채우기'는 꺼 둔다
+     — 켜 두면 대진표가 다 코트로 빠진 뒤 남은 사람으로 새 경기가 대기열 1번에 계속 생긴다 */
+  state.settings.autoFill = false;
   save(); render();
   if (state.feedMode === 'auto') reconcile();
-  toast('대진표 ' + list.length + '경기를 대기열에 넣고 🗂️ 넓게 보기로 바꿨어요' +
+  toast('대진표 ' + list.length + '경기를 대기열에 넣고 🗂️ 넓게 보기·자동 투입으로 바꿨어요' +
     (shrunk ? ' · 인원에 맞춰 코트를 ' + shrunk + '면으로 맞췄어요 (⋯ → 코트 수 설정에서 바꿀 수 있어요)' : '') +
-    ' — [자동 투입]을 켜고 코트 [종료]를 누르면 순서대로 들어갑니다', {kind:'warn', ms:5200});
+    ' — 코트 [종료]를 누르면 순서대로 들어가고, 다 끝나면 수동 매칭으로 돌아옵니다(자동 채우기는 꺼 둠)', {kind:'warn', ms:5600});
 }
 
 /* ------------------------------ 헤더/설정 동작 ------------------------------ */
