@@ -1,0 +1,21 @@
+{
+  "name": "시그널(signal) 인천여성 배드민턴 모임",
+  "short_name": "시그널 배드민턴",
+  "description": "시그널(signal) 인천여성 배드민턴 모임 — 코트 배정·오늘 입장·자동 매칭 게임보드",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#edf5f1",
+  "theme_color": "#0d5c3a",
+  "categories": ["sports", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
