@@ -126,27 +126,60 @@ h1,h2,h3,p{margin:0}
 @keyframes rfpop{0%{box-shadow:0 0 0 0 rgba(125,211,252,.75)} 100%{box-shadow:0 0 0 9px rgba(125,211,252,0)}}
 /* ---------- 고정 멤버 · 오늘 입장(체크인) ---------- */
 .ckbar{display:flex; align-items:center; gap:6px; padding:6px 9px; background:var(--panel2); border-bottom:1px solid var(--line2); flex:0 0 auto; flex-wrap:wrap}
-.cktabs{display:flex; align-items:center; gap:4px; padding:3px; background:var(--panelTint); border:1px solid var(--line2); border-radius:10px}
-.cktab{font-family:inherit; font-size:12.5px; font-weight:900; letter-spacing:-.3px; color:var(--ink2); background:transparent; border:0; border-radius:7px; padding:6px 9px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap}
+.cktabs{display:flex; align-items:center; gap:4px; padding:3px; background:var(--panelTint); border:1px solid var(--line2); border-radius:11px}
+.cktab{font-family:inherit; font-size:13.5px; font-weight:900; letter-spacing:-.3px; color:var(--ink2); background:transparent; border:0; border-radius:8px; padding:7px 10px; min-height:38px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; white-space:nowrap}
 .cktab:hover{color:var(--ink)}
-.cktab b{font-variant-numeric:tabular-nums; font-size:12px; font-weight:900; color:var(--ink2); background:var(--panel2); border:1px solid var(--line); border-radius:999px; padding:0 7px; min-width:22px; text-align:center}
+.cktab b{font-variant-numeric:tabular-nums; font-size:12.5px; font-weight:900; color:var(--ink2); background:var(--panel2); border:1px solid var(--line); border-radius:999px; padding:0 7px; min-width:24px; text-align:center}
 .cktab.on{background:var(--panel); color:var(--ink); box-shadow:0 1px 2px rgba(10,40,30,.1)}
 .cktab.on b{background:var(--green); border-color:var(--green); color:#fff}
-.ckadd{font-family:inherit; font-size:12px; font-weight:900; letter-spacing:-.2px; color:var(--greenD); background:var(--greenL); border:1px solid var(--greenB); border-radius:9px; padding:6px 10px; min-height:32px; cursor:pointer; white-space:nowrap; margin-left:auto}
+.ckadd{font-family:inherit; font-size:13px; font-weight:900; letter-spacing:-.2px; color:var(--greenD); background:var(--greenL); border:1px solid var(--greenB); border-radius:10px; padding:7px 12px; min-height:38px; cursor:pointer; white-space:nowrap; margin-left:auto}
 .ckadd:hover{background:#d7f5e9}
-.ckfold{font-family:inherit; font-size:12px; font-weight:900; color:var(--ink3); background:var(--panel); border:1px solid var(--line); border-radius:8px; width:30px; height:30px; cursor:pointer; flex:0 0 auto; padding:0}
+.ckfold{font-family:inherit; font-size:13px; font-weight:900; color:var(--ink3); background:var(--panel); border:1px solid var(--line); border-radius:9px; width:34px; height:34px; cursor:pointer; flex:0 0 auto; padding:0}
 .ckfold:hover{color:var(--ink)}
-.cklist{display:flex; flex-wrap:wrap; gap:5px; padding:8px 9px; overflow:auto; max-height:30vh; flex:0 0 auto; border-bottom:1px solid var(--line2); background:var(--panelTint); overscroll-behavior:contain}
-.ckchip{display:inline-flex; align-items:center; gap:5px; font-family:inherit; font-size:13.5px; font-weight:900; letter-spacing:-.3px; color:var(--ink); background:var(--panel); border:1.5px solid var(--line); border-radius:9px; padding:5px 7px 5px 6px; min-height:36px; cursor:pointer; max-width:100%; box-shadow:0 1px 2px rgba(20,52,42,.05)}
+/* 32명이 태블릿(1280×800)에서 8열×4줄로 스크롤 없이 — 손가락으로 콕 찍는 큰 버튼 격자 */
+.cklist{display:grid; grid-template-columns:repeat(8,minmax(0,1fr)); gap:7px; padding:9px 10px; overflow:auto; max-height:50vh; flex:0 0 auto; border-bottom:1px solid var(--line2); background:var(--panelTint); overscroll-behavior:contain; align-content:start}
+.ckchip{
+  display:grid; grid-template-columns:auto minmax(0,1fr); align-content:center; align-items:center;
+  column-gap:5px; row-gap:2px; min-width:0; min-height:54px; padding:6px 7px;
+  font-family:inherit; font-size:17px; font-weight:900; letter-spacing:-.5px; line-height:1.15;
+  color:var(--ink); background:var(--panel); border:2px solid var(--line); border-radius:11px;
+  cursor:pointer; text-align:left; box-shadow:0 1px 2px rgba(20,52,42,.05); -webkit-tap-highlight-color:transparent;
+  transition:background .12s, border-color .12s, transform .06s, box-shadow .12s;
+}
 .ckchip:hover{border-color:var(--greenB)}
-.ckchip:active{transform:scale(.985)}
-.ckchip .ckbox{width:20px; height:20px; border-radius:6px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:900; color:var(--ink3); background:var(--panel2); border:1px solid var(--line); flex:0 0 auto}
-.ckchip .cknm{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:8.6em}
-.ckchip.in{background:var(--greenL); border-color:var(--green); box-shadow:0 2px 8px -6px rgba(16,185,129,.9)}
-.ckchip.in .ckbox{background:var(--green); border-color:var(--greenD); color:#fff}
+.ckchip:active{transform:scale(.97)}
+.ckchip:focus-visible{outline:3px solid var(--greenB); outline-offset:1px}
+.ckchip .ckbox{grid-column:1; grid-row:1; align-self:center; width:24px; height:24px; border-radius:7px; display:inline-flex; align-items:center; justify-content:center; font-size:14px; font-weight:900; color:var(--ink3); background:var(--panel2); border:1.5px solid var(--line); flex:0 0 auto}
+.ckchip .cknm{grid-column:2; grid-row:1; font-size:17px; font-weight:900; letter-spacing:-.5px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ckchip .ckmeta{grid-column:1 / -1; grid-row:2; display:flex; align-items:center; gap:3px; min-width:0; overflow:hidden}
+/* 입장 완료 — 카드 전체를 초록으로 채워 미입장(흰 카드)과 한눈에 구분 */
+.ckchip.in{background:#0f9668; border-color:#0a7a55; box-shadow:0 4px 12px -8px rgba(11,138,96,.95)}
+.ckchip.in:hover{background:#0d8a60; border-color:#086b4b}
+.ckchip.in .cknm{color:#fff}
+.ckchip.in .ckbox{background:#fff; border-color:#fff; color:#0a7a55}
 .ckchip .ckgames{font-size:10.5px; font-weight:900; color:var(--ink2); background:var(--panel2); border:1px solid var(--line); border-radius:5px; padding:0 4px; font-variant-numeric:tabular-nums; white-space:nowrap}
 .ckchip .ckwhere{font-size:9.5px; font-weight:900; color:var(--greenD); background:var(--panel); border:1px solid var(--greenB); border-radius:5px; padding:0 4px; white-space:nowrap}
-.ckempty{font-size:12px; font-weight:600; color:var(--ink3); line-height:1.65; padding:2px 2px; word-break:keep-all}
+.ckchip.in .ckgames{color:#eafff7; background:rgba(255,255,255,.2); border-color:rgba(255,255,255,.45)}
+.ckchip.in .ckwhere{color:#0a4a2f; background:#fff; border-color:#fff}
+@media (prefers-color-scheme: dark){
+  .ckchip.in{background:#0f5c42; border-color:#34d399}
+  .ckchip.in:hover{background:#136b4d; border-color:#6ee7b7}
+  .ckchip.in .cknm{color:#eafff5}
+  .ckchip.in .ckbox{background:#eafff5; border-color:#eafff5; color:#0f5c42}
+  .ckchip.in .ckgames{color:#eafff5; background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.3)}
+  .ckchip.in .ckwhere{color:#0f5c42; background:#eafff5; border-color:#eafff5}
+}
+/* 좁은 태블릿(901~1269px)은 폭에 맞춰 4~7열 — 이름 크기를 지키며 카드 폭을 넓힌다 */
+@media (max-width:1269px) and (min-width:901px){
+  .cklist{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+  .ckchip{min-height:52px}
+  .ckchip .cknm{font-size:16px}
+}
+/* 폰·세로 화면은 폭에 맞춰 3~4열 */
+@media (max-width:900px){
+  .cklist{grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); max-height:none}
+}
+.ckempty{font-size:12.5px; font-weight:600; color:var(--ink3); line-height:1.65; padding:2px 2px; word-break:keep-all; grid-column:1 / -1}
 .ckempty b{color:var(--ink2)}
 /* 고정 멤버 등록 창 */
 .fxsec{border-top:1px solid var(--line2); padding-top:11px; margin-top:11px}
@@ -168,9 +201,10 @@ h1,h2,h3,p{margin:0}
 .fxedit-nm{font-family:inherit; font-size:13px; font-weight:800; border:1px solid var(--line); border-radius:7px; padding:4px 6px; width:6.5em; background:var(--panel); color:var(--ink)}
 .fxedit-gr,.fxedit-it,.fxedit-gd{font-family:inherit; font-size:12px; font-weight:800; border:1px solid var(--line); border-radius:7px; padding:4px 4px; background:var(--panel); color:var(--ink)}
 @media (max-width:600px){
-  .cklist{max-height:27vh}
-  .ckchip{font-size:13px; padding:4px 6px 4px 5px}
-  .ckchip .cknm{max-width:6.6em}
+  .cklist{grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:6px; padding:8px 8px}
+  .ckchip{min-height:52px; padding:5px 6px}
+  .ckchip .cknm{font-size:16px}
+  .ckchip .ckbox{width:22px; height:22px; font-size:13px}
   .ckadd{margin-left:0}
 }
 .cpick{
@@ -673,6 +707,7 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
   .panel{min-height:0}
   .wait{max-height:none}
   .pgrid{max-height:none; overflow:visible}
+  .cklist{max-height:none; overflow:visible}
   .qlist{max-height:none; overflow:visible}
   .courts{grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:minmax(176px,1fr); overflow-x:auto; padding:8px; --courtH:100px}
   /* 폰에서는 이름 옆 [종료] 버튼이 들어가도록 헤더·버튼을 조금 줄인다 */
@@ -4935,15 +4970,17 @@ function renderCheckin(){
     if (p){
       var ci = courtOfPlayer(p.id), qi = queueOfPlayer(p.id);
       if (ci >= 0) where = '경기';
-      else if (qi >= 0) where = '대기열';
+      else if (qi >= 0) where = '대기';
       else if (p.status === 'rest') where = '휴식';
     }
     return '<button class="ckchip' + (p ? ' in' : '') + '" type="button" data-fid="' + f.id + '" aria-pressed="' + (p ? 'true' : 'false') + '"' +
         ' title="' + (p ? esc(f.name) + ' — 한 번 더 누르면 퇴장' : esc(f.name) + ' — 한 번 누르면 오늘 입장') + '">' +
       '<span class="ckbox" aria-hidden="true">' + (p ? '✓' : '＋') + '</span>' +
       '<span class="cknm">' + esc(f.name) + '</span>' +
-      (p ? '<span class="ckgames">' + p.games + '게임</span>' : '') +
-      (where ? '<span class="ckwhere">' + where + '</span>' : '') +
+      ((p || where) ? '<span class="ckmeta">' +
+        (p ? '<span class="ckgames">' + p.games + '게임</span>' : '') +
+        (where ? '<span class="ckwhere">' + where + '</span>' : '') +
+      '</span>' : '') +
     '</button>';
   }).join('');
 }
