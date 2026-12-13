@@ -318,12 +318,12 @@ h1,h2,h3,p{margin:0}
 .cbody .end{flex:0 0 auto; align-self:flex-end}
 /* ===== v44 — 태블릿 한 줄 코트: 이름은 왼쪽, [종료]는 오른쪽 큼직한 버튼 ===== */
 @media (min-width:901px){
-  .courts[data-rows="1"]{--courtH:172px}
-  .courts[data-rows="1"] .cbody{flex-direction:row; align-items:center; gap:10px}
+  .courts[data-rows="1"]{--courtH:190px}
+  .courts[data-rows="1"] .cbody{flex-direction:row; align-items:center; gap:8px}
   .courts[data-rows="1"] .cbody .cn{flex:1 1 auto; margin:0}
   .courts[data-rows="1"] .cbody .end{
-    align-self:center; flex:0 0 auto; min-width:88px; min-height:60px;
-    font-size:17px; padding:10px 18px; border-radius:11px; letter-spacing:-.3px;
+    align-self:center; flex:0 0 auto; min-width:78px; min-height:66px;
+    font-size:17px; padding:10px 14px; border-radius:11px; letter-spacing:-.3px;
     box-shadow:0 4px 12px -6px rgba(224,90,71,.6);
   }
 }
@@ -436,10 +436,13 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .dchip.away{opacity:.78}
 
 /* ---------- 대기열 ---------- */
-.seg{display:flex; background:var(--panel2); border:1px solid var(--line2); border-radius:9px; padding:2px; margin-left:auto}
-.seg button{font-family:inherit; font-size:11px; font-weight:800; color:var(--ink2); background:transparent; border:0; padding:4px 9px; border-radius:7px; cursor:pointer; letter-spacing:-.2px}
-.seg button.on{background:var(--panel); color:var(--ink); box-shadow:0 1px 2px rgba(60,45,30,.14)}
-.seg button.on.auto{color:var(--greenD)}
+/* ===== v45 — 코트 투입 방식 스위치를 큼직하게(멀리서도 보이고 손가락으로 누르기 쉽게) ===== */
+.seg{display:flex; background:var(--panel2); border:1px solid var(--line2); border-radius:11px; padding:3px; margin-left:auto; gap:2px}
+.seg button{font-family:inherit; font-size:14.5px; font-weight:900; color:var(--ink2); background:transparent; border:0; padding:0 13px; min-height:36px; border-radius:9px; cursor:pointer; letter-spacing:-.4px; white-space:nowrap}
+.seg button:hover{color:var(--ink)}
+.seg button.on{background:var(--panel); color:var(--ink); box-shadow:0 1px 3px rgba(60,45,30,.2)}
+.seg button.on.auto{color:var(--greenD); background:var(--greenL); box-shadow:inset 0 0 0 1.5px var(--greenB)}
+@media (max-width:900px){ .seg button{font-size:13px; min-height:32px; padding:0 10px} }
 /* 자동 매칭 패널 — 위쪽 [🤖 자동매칭] 버튼으로 대기열 위 자동 매칭 박스를 여닫습니다(기본: 접힘) */
 .tools .btn.autotoggle{gap:5px; font-size:13.5px}
 .tools .btn.autotoggle .car{font-size:9px; opacity:.85; display:inline-block; transition:transform .15s}
@@ -471,21 +474,22 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .mode:active{transform:scale(.97)}
 .hint{font-size:10.5px; color:var(--ink3); line-height:1.45; font-weight:600}
 .hint b{color:var(--ink2)}
-.qlist{flex:1 1 auto; overflow:auto; min-height:0; padding:7px; display:flex; flex-direction:column; gap:5px; overscroll-behavior:contain}
+.qlist{flex:1 1 auto; overflow:auto; min-height:0; padding:7px; display:flex; flex-direction:column; gap:5px; overscroll-behavior:contain; --qordw:38px}
 .qempty{margin:auto; text-align:center; color:var(--ink3); font-size:12px; font-weight:600; padding:20px 14px; line-height:1.7}
 .qcard{
-  display:grid; grid-template-columns:20px minmax(0,1fr) auto; align-items:center; gap:6px;
+  display:grid; grid-template-columns:var(--qordw,38px) minmax(0,1fr) auto; align-items:center; gap:8px;
   padding:6px 7px 6px 6px; border:1px solid var(--line); border-radius:10px; background:var(--panel);
 }
 .qcard.next{border-color:var(--greenB); background:var(--greenL)}
 .qcard.ev{border-color:var(--purpleB); background:var(--purpleL)}
-.qord{width:20px; height:20px; border-radius:50%; background:var(--line2); color:var(--ink2); font-size:11px; font-weight:900; display:flex; align-items:center; justify-content:center; flex:0 0 auto}
+/* ===== v45 — 대기 순번을 큼지막하게(원 38px · 숫자 20px) ===== */
+.qord{width:var(--qordw,38px); height:38px; border-radius:50%; background:var(--line2); color:var(--ink2); font-size:20px; font-weight:900; display:flex; align-items:center; justify-content:center; flex:0 0 auto; font-variant-numeric:tabular-nums; letter-spacing:-.5px}
 .qcard.next .qord{background:var(--green); color:#fff}
 .qcard.ev .qord{background:var(--purple); color:#fff}
 .qmain{min-width:0}
 /* 이름은 코트 카드(.cn)와 같은 3칸 그리드 — 1행 팀A, 2행 VS, 3행 팀B. VS는 '·' 바로 아래(가운데 칸) */
 .qnames{display:grid; grid-template-columns:minmax(0,auto) auto minmax(0,auto); grid-template-rows:auto auto auto;
-  justify-content:start; align-items:center; column-gap:3px;
+  justify-content:center; align-items:center; column-gap:3px;
   font-size:16px; font-weight:800; letter-spacing:-.5px; line-height:1.22; color:var(--ink)}
 .qnames .r1{grid-row:1}
 .qnames .r2{grid-row:3}
@@ -498,6 +502,10 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qtag{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); padding:1px 5px; border-radius:5px; white-space:nowrap}
 .qtag.ev{background:var(--purple); color:#fff}
 .qtag.nocount{background:var(--amberL); color:var(--amber)}
+/* ===== v45 — 자동 모드(자동 투입·자동 운영)에서는 [투입]·[취소]를 숨겨 이름이 그 자리까지 씁니다 ===== */
+body.autoq .qcard .qact .mini.inject, body.autoq .qcard .qact .mini.del{display:none}
+body.autoq .qcard .qact{gap:4px}
+
 .qact{display:flex; align-items:center; gap:4px; flex:0 0 auto}
 .mini{
   font-family:inherit; font-size:9.5px; font-weight:800; border:1px solid var(--line); background:var(--panel);
@@ -697,7 +705,7 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
 @media (min-width:901px){
   body.qwide .qlist{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; align-content:start}
   /* 카드 한 장이 3열 폭에 맞게 — 1행 순번+이름, 2행 버튼(카드 전체 폭). 이름이 카드 폭을 다 씁니다 */
-  body.qwide .qcard{grid-template-columns:24px minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; row-gap:7px; padding:8px 10px 8px 8px}
+  body.qwide .qcard{grid-template-columns:var(--qordw,38px) minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; row-gap:7px; padding:8px 10px 8px 8px}
   body.qwide .qcard .qmain{align-self:center}
   body.qwide .qcard .qord{grid-row:1; grid-column:1; align-self:start; margin-top:2px}
   body.qwide .qmain{grid-row:1; grid-column:2}
@@ -1416,14 +1424,20 @@ function normalize(s){
       checkedIn: false
     };
   });
-  /* v44 — 기본 명단에 '시그널' 한 명 추가.
-     예전 기본 명단(32명)을 손대지 않고 그대로 쓰던 기기에만 한 번 붙인다(직접 고친 명단은 건드리지 않음). */
+  /* v44~45 — 기본 명단 손질: '강미래' → '강미례', '시그널' 한 명 추가(중복 없이).
+     이미 태블릿에 저장된 명단이나 예전 명단을 쓰는 기기도 새 버전을 열면 그대로 반영됩니다. */
   if (!s.fmSig33){
     s.fmSig33 = 1;
-    var def32 = SIGNAL_MEMBERS.filter(function(n){ return n !== '시그널'; });
-    var curNames = s.fixedMembers.map(function(f){ return f.name; });
-    if (curNames.length === 32 && curNames.indexOf('시그널') < 0 &&
-        def32.every(function(n){ return curNames.indexOf(n) >= 0; })){
+    s.fixedMembers.forEach(function(f){
+      if (f.name === '강미래'){
+        f.name = '강미례';
+        /* 오늘 입장해 있는 선수 이름도 함께 바꿉니다(고정 멤버로 들어온 사람만) */
+        if (Array.isArray(s.players)) s.players.forEach(function(p){
+          if (p && p.fid === f.id && p.name === '강미래') p.name = '강미례';
+        });
+      }
+    });
+    if (!s.fixedMembers.some(function(f){ return f.name === '시그널'; })){
       s.fixedMembers.push({ id: 'fm33', name: '시그널', checkedIn: false });
     }
   }
@@ -1566,6 +1580,7 @@ function readQueueWide(){
 }
 function applyQueueWide(){
   document.body.classList.toggle('qwide', queueWide);
+  syncAutoQueueClass();
   var btn = $('#btnQwide');
   if (btn){
     btn.classList.toggle('on', queueWide);
@@ -1583,6 +1598,13 @@ function setQueueWide(v){
   queueWide = !!v;
   try { localStorage.setItem(LS_QWIDE, queueWide ? '1' : '0'); } catch(e){}
   applyQueueWide();
+}
+/* ===== v45 — 자동 모드 표시 =====
+   대기열 넓게(자동 운영) 또는 자동 투입이면 body.autoq — 대기열 카드의 [투입]·[취소]를 숨깁니다.
+   (코트가 비면 자동으로 들어가므로 손으로 누를 일이 없고, 이름이 그 자리까지 넓게 쓰입니다) */
+function syncAutoQueueClass(){
+  var auto = !!queueWide || (state && state.feedMode === 'auto');
+  document.body.classList.toggle('autoq', auto);
 }
 
 /* ------------------------------ 렌더 ------------------------------ */
@@ -1647,7 +1669,7 @@ function renderCourts(){
 /* ===== v43 — 이름 글씨 최대 확대 =====
    카드에 잘리지 않고 카드 밖으로 넘치지도 않는 가장 큰 크기를 카드마다 골라 씁니다.
    (폰·태블릿, 6코트·3코트·두 줄 보기 어디서든 글씨가 새거나 잘리지 않도록 실측으로 정합니다) */
-var FIT_STEPS = [30,28,26,24,23,22,21,20,19,18,17,16,15,14,13];
+var FIT_STEPS = [44,42,40,38,36,34,32,30,28,26,24,23,22,21,20,19,18,17,16,15,14,13];
 function fitTextOver(el){
   if (el.scrollWidth > el.clientWidth + 1) return true;       // 카드 밖으로 넘침
   var ns = el.getElementsByClassName('nm');
@@ -1669,7 +1691,8 @@ function fitCourtNames(wrap){
   wrap = wrap || $('#courts');
   if (!wrap) return;
   var narrow = (window.innerWidth || 1280) <= 900;
-  var cap = wrap.dataset.rows === '2' ? (narrow ? 21 : 24) : (narrow ? 27 : 30);
+  /* v45 — 코트를 4면까지 가로로 꽉 채워 카드가 넓어진 만큼 이름도 훨씬 크게(태블릿 40px까지, 잘리지 않는 최대치) */
+  var cap = wrap.dataset.rows === '2' ? (narrow ? 22 : 26) : (narrow ? 30 : 40);
   $$('.court .cn', wrap).forEach(function(el){
     if (!el.querySelector('.nm')) return;
     el.style.fontSize = fitOneFont(el, cap) + 'px';
@@ -1780,6 +1803,7 @@ function renderDrawer(){
 
 function renderQueue(){
   var wrap = $('#queue');
+  syncAutoQueueClass();
   /* 자동 운영 모드에서 마지막 경기까지 코트로 들어가 대기열이 비면 원래 2단 화면으로 돌아옵니다 */
   if (queueWide && qwidePrevCount > 0 && !state.queue.length) setQueueWide(false);
   qwidePrevCount = state.queue.length;
@@ -4941,7 +4965,7 @@ function saveCkUi(){ try { localStorage.setItem(LS_CK_UI, JSON.stringify({ tab: 
 
 /* 시그널 인천여성 배드민턴 모임 — 처음 열 때 들어 있는 고정 멤버 33명 (급수는 현장에서 눌러 바꿉니다)
    마지막 '시그널'은 v44에서 한 명 더 추가한 자리입니다. */
-var SIGNAL_MEMBERS = ['강미래','구지원','권미정','김미숙','김선화','김연미','김윤정','나보영',
+var SIGNAL_MEMBERS = ['강미례','구지원','권미정','김미숙','김선화','김연미','김윤정','나보영',
   '박선자','박선화','여진희','오경숙','이경춘','이미란','이미숙','이윤희',
   '이은영','임지영','임혜영','장영선','장영순','장은정','전영숙','전혜정',
   '정순기','정지영','조영순','진현희','최인순','최현정','최효림','허혜정','시그널'];
@@ -5770,7 +5794,7 @@ function openHelp(){
       '<li>정렬(게임 수 적은 순·오래 기다린 순·이름 순)은 보기만 바꿔요.</li></ul>' +
       '<b>③ 오른쪽 — 매칭 대기열</b>' +
       '<ul><li><b>[수동 투입]</b>: 대기열 카드의 <b>[투입]</b>을 눌러야 코트로 올라갑니다.</li>' +
-      '<li><b>[자동 투입]</b>: 코트에서 <b>[종료]</b>를 누르면 <b>대기열 1순위가 그 자리로 즉시 입장</b>.</li>' +
+      '<li><b>[자동 투입]</b>: 코트에서 <b>[종료]</b>를 누르면 <b>대기열 1순위가 그 자리로 즉시 입장</b>합니다. 자동 모드(자동 투입·대기열 넓게)에서는 카드의 <b>[투입]·[취소]</b>가 숨겨져 이름이 넓게 보입니다 — 손으로 넣거나 뺄 때만 수동 투입으로 바꾸세요.</li>' +
       '<li>위쪽 <b>🤖 자동매칭</b>을 누르면 <b>자동 매칭 대진표</b> 창이 열립니다 — <b>급수 구분 없이 전원 같은 레벨 랜덤</b>으로, 인당 게임 수(기본 7)만 정하면 코트를 비우지 않고 ① 같은 파트너 금지 → ② 연속 출전 금지 → ③ 상대 재회 최소화 순서로 짜집니다. <b>📥 대진표 이미지 다운로드</b>로 단톡방 공지용 PNG를 받고, <b>🚀 대진표대로 대기열 등록</b>을 누르면 순서대로 코트에 들어갑니다.</li>' +
       '<li>대기열 카드의 <b>↑</b>로 순서를 올리고, <b>취소</b>로 빼면 4명이 명단으로 돌아옵니다.</li></ul>' +
       '<b>④ 매칭 기본 원칙 (항상 적용)</b>' +
