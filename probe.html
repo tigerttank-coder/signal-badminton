@@ -937,6 +937,7 @@ table.brk td.bc.x{background:var(--purpleL)}
 <div class="toastwrap" id="toasts"></div>
 <div id="modalRoot"></div>
 
+<pre id="probeOut">probe: running…</pre>
 <noscript><p style="padding:20px">이 화면은 스크립트가 필요합니다.</p></noscript>
 
 <script>
@@ -1219,7 +1220,7 @@ function save(opt){
 var LS_LIVE = 'signal.badminton.live.v1';
 var LS_SYNC_URL = 'signal.badminton.sync.url';
 var LS_TOUCH = 'signal.badminton.board.updatedAt';   // 이 기기 보드를 마지막으로 실제 조작한 시각
-var SYNC_URL = ''; /* probe: 서버 동기화 끔 */
+var SYNC_URL = ''; /* probe: 서버 동기화 끔 */ var _unusedSyncUrl = 'https://script.google.com/macros/s/AKfycby3XSj2j-EqFZn0yWVBxNRcxgz0PudICqBgOs5FpaZ38MAMjxoy3YZZB5urOkkydx59/exec';   // 시그널 전용 Apps Script (PROP_KEY=signal_state_v1 · BIG_FILE=signal-badminton-state.json)
 var PAGES_BASE = 'https://tigerttank-coder.github.io/signal-badminton/';   // 회원에게 보내는 현황 페이지 주소
 var bcLive = null;
 var bootDone = false;
@@ -6213,6 +6214,76 @@ function boot(){
 
 boot();
 
+
+/* ===================== PROBE (임시 확인용 · 배포 후 삭제) ===================== */
+(function(){
+  function out(obj){ var el = document.getElementById('probeOut'); if (el) el.textContent = 'PROBE_RESULT ' + JSON.stringify(obj, null, 1); }
+  window.addEventListener('load', function(){ setTimeout(run, 1200); });
+  function run(){
+    var R = {};
+    R.errsAfterLoad = (window.__errs || []).slice(0, 10);
+    R.errsCountAfterLoad = (window.__errs || []).length;
+    R.api = { playDingDong: typeof playDingDong, announce: typeof announce, speak: typeof speak,
+              openHelp: typeof openHelp, bootDone: bootDone, players: state.players.length, courtCount: state.courtCount,
+              syncUrl: syncUrlNow() };
+    var SP = window.speechSynthesis, OrigU = window.SpeechSynthesisUtterance;
+    var origSpeak = SP.speak, origCancel = SP.cancel;
+    var origVoiceOn = voiceOn, origById = byIdMap;
+    var spoke = [], freqs = [];
+    var AC = window.AudioContext || window.webkitAudioContext, origCO = null;
+    function restore(){
+      if (origCO && AC && AC.prototype) AC.prototype.createOscillator = origCO;
+      window.SpeechSynthesisUtterance = OrigU; SP.speak = origSpeak; SP.cancel = origCancel;
+      voiceOn = origVoiceOn; byIdMap = origById;
+    }
+    try {
+      window.SpeechSynthesisUtterance = function(t){ this.text = t; };
+      SP.speak = function(u){ spoke.push({ text: u.text, rate: u.rate, lang: u.lang, at: Math.round(performance.now()) }); };
+      SP.cancel = function(){};
+      voiceOn = function(){ return true; };
+      byIdMap = { a:{name:'김민수'}, b:{name:'박성호'}, c:{name:'이재훈'}, d:{name:'정대현'} };
+      if (AC && AC.prototype){
+        origCO = AC.prototype.createOscillator;
+        AC.prototype.createOscillator = function(){
+          var o = origCO.call(this);
+          var sv = o.frequency.setValueAtTime.bind(o.frequency);
+          o.frequency.setValueAtTime = function(v, t){ freqs.push(v); return sv(v, t); };
+          return o;
+        };
+      }
+      var t0 = Math.round(performance.now());
+      R.dingReturn = playDingDong();
+      R.dingCtxState = dingCtx ? dingCtx.state : null;
+      announce(2, { teamA:['a','b'], teamB:['c','d'] });
+      setTimeout(function(){
+        R.spokeFromAnnounce = spoke.map(function(s){ return { text:s.text, rate:s.rate, lang:s.lang }; });
+        R.speakDelayMs = spoke.length ? spoke[0].at - t0 : null;
+        var plain = [], prev = SP.speak;
+        SP.speak = function(u){ plain.push({ text:u.text, rate:u.rate }); };
+        speak('속도 확인');
+        SP.speak = prev;
+        R.plainSpeakRate = plain.length ? plain[0].rate : null;
+        R.freqs = freqs.slice();
+        restore();
+        try {
+          openHelp();
+          var el = document.getElementById('modalRoot');
+          var txt = el ? el.textContent.replace(/\s+/g, ' ') : '';
+          var i = txt.indexOf('⑦ 음성 안내');
+          R.helpSection = i >= 0 ? txt.slice(i, i + 240) : txt.slice(0, 240);
+        } catch(e){ R.helpError = String(e); }
+        R.errsAfterTest = (window.__errs || []).slice(0, 10);
+        R.errsCountAfterTest = (window.__errs || []).length;
+        out(R);
+      }, 1100);
+    } catch(err){
+      restore();
+      R.thrown = String((err && err.stack) || err);
+      out(R);
+    }
+  }
+})();
+
 })();
 </script>
 <script>
@@ -6224,83 +6295,6 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       .catch(function(){});
   });
 }
-</script>
-<pre id="probeOut">probe: running…</pre>
-<script>
-(function(){
-  function out(obj){ var el = document.getElementById('probeOut'); el.textContent = 'PROBE_RESULT ' + JSON.stringify(obj, null, 1); }
-  function run(){
-    var R = {};
-    R.errsAfterLoad = window.__errs.slice(0, 15);
-    R.errsCountAfterLoad = window.__errs.length;
-    R.api = { playDingDong: typeof playDingDong, announce: typeof announce, speak: typeof speak, openHelp: typeof openHelp,
-              bootDone: (typeof bootDone !== 'undefined' ? bootDone === true : null),
-              courtCount: (state && state.courtCount), players: (state && state.players && state.players.length) };
-    var SP = window.speechSynthesis;
-    var OrigU = window.SpeechSynthesisUtterance;
-    var origSpeak = SP.speak, origCancel = SP.cancel;
-    var origVoiceOn = window.voiceOn, origById = window.byIdMap;
-    var spoke = [], freqs = [];
-    var AC = window.AudioContext || window.webkitAudioContext;
-    var origCO = null;
-    try {
-      window.SpeechSynthesisUtterance = function(t){ this.text = t; };
-      SP.speak = function(u){ spoke.push({ text: u.text, rate: u.rate, lang: u.lang, at: Math.round(window.performance.now()) }); };
-      SP.cancel = function(){};
-      window.voiceOn = function(){ return true; };
-      window.byIdMap = { a:{name:'김민수'}, b:{name:'박성호'}, c:{name:'이재훈'}, d:{name:'정대현'} };
-      if (AC && AC.prototype) {
-        origCO = AC.prototype.createOscillator;
-        AC.prototype.createOscillator = function(){
-          var o = origCO.call(this);
-          var sv = o.frequency.setValueAtTime.bind(o.frequency);
-          o.frequency.setValueAtTime = function(v, t){ freqs.push(v); return sv(v, t); };
-          return o;
-        };
-      }
-      var t0 = Math.round(window.performance.now());
-      R.dingReturn = playDingDong();
-      R.dingCtxState = dingCtx ? dingCtx.state : null;
-      announce(2, { teamA:['a','b'], teamB:['c','d'] });
-      var done = false;
-      setTimeout(function(){
-        R.spokeFromAnnounce = spoke.map(function(s){ return { text:s.text, rate:s.rate, lang:s.lang }; });
-        R.speakDelayMs = spoke.length ? (spoke[0].at - t0) : null;
-        var plain = [];
-        var prev = SP.speak;
-        SP.speak = function(u){ plain.push({ text:u.text, rate:u.rate }); };
-        speak('속도 확인');
-        SP.speak = prev;
-        R.plainSpeakRate = plain.length ? plain[0].rate : null;
-        R.freqs = freqs.slice();
-        restore();
-        done = true;
-        try {
-          openHelp();
-          var el = document.getElementById('modalRoot');
-          var txt = el ? el.textContent.replace(/\s+/g, ' ') : '';
-          var i7 = txt.indexOf('⑦ 음성 안내');
-          R.helpSection = i7 >= 0 ? txt.slice(i7, i7 + 240) : txt.slice(0, 240);
-        } catch(e){ R.helpError = String(e); }
-        R.errsAfterTest = window.__errs.slice(0, 15);
-        R.errsCountAfterTest = window.__errs.length;
-        R.swVersion = null;
-        try { R.sw = 'done'; } catch(e){}
-        out(R);
-      }, 1100);
-    } catch (err) {
-      restore();
-      R.thrown = String(err && err.stack || err);
-      out(R);
-    }
-    function restore(){
-      if (origCO && AC && AC.prototype) AC.prototype.createOscillator = origCO;
-      window.SpeechSynthesisUtterance = OrigU; SP.speak = origSpeak; SP.cancel = origCancel;
-      window.voiceOn = origVoiceOn; window.byIdMap = origById;
-    }
-  }
-  window.addEventListener('load', function(){ setTimeout(run, 1500); });
-})();
 </script>
 </body>
 </html>
