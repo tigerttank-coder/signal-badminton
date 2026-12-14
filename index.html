@@ -665,6 +665,35 @@ body.qwide.autoq .qcard{grid-template-rows:minmax(0,1fr); row-gap:0}
 .statbox .l{font-size:10.5px; font-weight:800; color:var(--ink3); margin-top:1px}
 .stath{font-size:11px; font-weight:900; color:var(--ink3); letter-spacing:.2px; margin:2px 0 8px}
 
+/* ===== v10 — 목소리 · 말투 선택(미리듣기) ===== */
+.vsec{margin-bottom:12px}
+.vsec-t{font-size:11.5px; font-weight:900; color:var(--ink3); letter-spacing:.1px; margin:0 0 6px; display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+.vsec-t small{font-size:10.5px; font-weight:700; color:var(--ink3)}
+.vlist{display:flex; flex-direction:column; gap:6px}
+.vcard{
+  display:flex; align-items:center; gap:9px; width:100%; text-align:left; font-family:inherit;
+  padding:9px 10px; border:1.5px solid var(--line); border-radius:11px; background:var(--panel2);
+  color:var(--ink); cursor:pointer; user-select:none;
+}
+.vcard:hover{border-color:var(--greenB)}
+.vcard.on{border-color:var(--green); background:var(--greenL)}
+.vcard .vck{
+  width:19px; height:19px; border-radius:50%; border:2px solid var(--line); background:var(--panel);
+  flex:0 0 auto; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; color:#fff; line-height:1;
+}
+.vcard.on .vck{background:var(--green); border-color:var(--green)}
+.vcard .vtxt{flex:1; min-width:0}
+.vcard .vname{font-size:13.5px; font-weight:900; letter-spacing:-.3px; display:flex; align-items:center; gap:5px; flex-wrap:wrap; line-height:1.25}
+.vcard .vname .tag{font-size:9.5px; font-weight:900; color:#fff; background:var(--greenD); border-radius:5px; padding:1px 5px; letter-spacing:0}
+.vcard .vdesc{font-size:11px; font-weight:600; color:var(--ink2); margin-top:2px; line-height:1.45}
+.vcard .vnum{font-size:10px; font-weight:800; color:var(--ink3); margin-top:2px; font-variant-numeric:tabular-nums}
+.vcard .vplay{
+  flex:0 0 auto; font-family:inherit; font-size:11.5px; font-weight:900; padding:7px 10px; border-radius:9px; white-space:nowrap;
+  border:1.5px solid var(--greenB); background:var(--panel); color:var(--greenD); cursor:pointer;
+}
+.vcard .vplay:active{background:var(--greenL); transform:translateY(1px)}
+@media (max-width:430px){ .vcard{gap:7px; padding:8px} .vcard .vplay{font-size:11px; padding:6px 8px} }
+
 /* ---------- 인쇄 ---------- */
 .printhead{display:none}
 @media print{
@@ -856,7 +885,7 @@ table.brk td.bc.x{background:var(--purpleL)}
     <button class="btn" id="btnAdd">+ 선수 추가</button>
     <button class="btn" id="btnEvent">⚡ 이벤트</button>
     <button class="btn check" id="btnCheck" title="고정 멤버 입장 줄을 엽니다 — 이름을 한 번 누르면 오늘 입장">👥 입장 <b id="checkCount">0/33</b></button>
-    <button class="btn voice" id="btnVoice" title="코트 입장을 음성으로 알려줍니다">🔊 음성</button>
+    <button class="btn voice" id="btnVoice" title="코트 입장을 음성으로 알려줍니다 (말투·목소리는 ⋯ → 🎙️ 목소리 · 말투 선택)">🔊 음성</button>
     <button class="btn icon" id="btnMore" aria-label="설정" title="설정">⋯</button>
   </div>
 </header>
@@ -946,6 +975,7 @@ var LS_SEED_CLEAN = 'signal.badminton.migrate.clean_seed';   // 옛 예시 24명
 var SCHEMA = 1;
 var LS_AUTO_PANEL = 'signal.badminton.autoPanel.v1';   // 자동 매칭 패널 펼침 여부 — 이 기기에만 저장(기본 접힘)
 var LS_QWIDE = 'signal.badminton.qwide.v1';   // 자동 운영 모드(대기열 3열 넓게 보기) — 이 기기에만 저장(기본 꺼짐)
+var LS_VOICE_CFG = 'signal_voice_cfg_v1';     // 목소리·말투 선택(voiceURI·voicePreset) — 이 기기에만 저장(기기마다 깔린 목소리가 달라서)
 var CLUB_NAME = '시그널(signal)';          // 모임 이름 — 인쇄 제목에 들어갑니다
 var CLUB_SUB = '인천여성 배드민턴 모임';   // 부제 — 상단·인쇄·현황에 함께 나옵니다
 var OLD_CLUB = '배드민턴 게임 매칭';      // 옛 모임 이름 — 저장된 모임 이름은 새 이름으로 바꿉니다
@@ -978,14 +1008,115 @@ function fmtClock(d){
 /* ------------------------------ 음성 안내(TTS) · 코트 반짝임 ------------------------------ */
 var canSpeak = ('speechSynthesis' in window) && (typeof SpeechSynthesisUtterance === 'function');
 function voiceOn(){ return !!(state && state.settings && state.settings.voice) && canSpeak; }
-function speak(text){
-  if (!voiceOn()) return;
+
+/* ===== v10 — 목소리 · 말투 선택 =====
+   ① 말투 프리셋 4종 — 같은 멘트를 pitch·rate만 바꿔 직접 들어 보고 고릅니다.
+   ② 이 기기에 깔린 한국어(ko-KR) 목소리 골라 쓰기.
+   · 고른 값은 이 기기의 localStorage(signal_voice_cfg_v1)에만 저장합니다 —
+     태블릿과 폰은 깔린 목소리가 달라서 기기마다 따로 고르는 것이 맞습니다.
+   · 호명은 마침표로 끊어 읽습니다. 쉼표로 이으면 끝음이 올라가 사투리처럼 들리기 때문입니다. */
+var VOICE_PRESETS = [
+  { id:'announcer', name:'아나운서 차분형', tag:'추천', pitch:0.98, rate:0.92,
+    desc:'서울 아나운서처럼 또박또박 · 끝음을 내리는 차분한 톤' },
+  { id:'bright', name:'아나운서 밝은형', tag:'', pitch:1.08, rate:0.96,
+    desc:'경쾌하고 밝은 행사 진행 톤' },
+  { id:'deep', name:'중저음 차분형', tag:'', pitch:0.84, rate:0.92,
+    desc:'묵직하고 안정적인 낮은 톤' },
+  { id:'fast', name:'빠른 진행형', tag:'', pitch:1.00, rate:1.02,
+    desc:'템포를 조금 올려 빠르게 진행' }
+];
+/* 미리듣기 멘트 — 실제 호명과 같은 문장·같은 호흡(마침표)으로 비교합니다 */
+var VOICE_SAMPLE = '1번 코트. 김민수, 박성호. 이재훈, 정대현. 입장하세요.';
+var voiceCfgCache = null;
+function voicePreset(id){
+  for (var i=0;i<VOICE_PRESETS.length;i++) if (VOICE_PRESETS[i].id === id) return VOICE_PRESETS[i];
+  return VOICE_PRESETS[0];
+}
+function voiceCfg(){
+  if (voiceCfgCache) return voiceCfgCache;
+  var cfg = { voiceURI:'', voicePreset:'announcer' };   /* '' = 자동(기기 표준 목소리 우선) */
+  try {
+    var o = JSON.parse(localStorage.getItem(LS_VOICE_CFG) || 'null');
+    if (o && typeof o === 'object'){
+      if (typeof o.voiceURI === 'string') cfg.voiceURI = o.voiceURI;
+      if (o.voicePreset) cfg.voicePreset = voicePreset(o.voicePreset).id;
+    }
+  } catch(e){ /* 저장된 값이 깨졌으면 기본값으로 */ }
+  voiceCfgCache = cfg;
+  return cfg;
+}
+function saveVoiceCfg(patch){
+  var cfg = voiceCfg();
+  for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) cfg[k] = patch[k];
+  try { localStorage.setItem(LS_VOICE_CFG, JSON.stringify(cfg)); } catch(e){}
+  return cfg;
+}
+/* 이 기기의 한국어 목소리 — 브라우저에 따라 늦게 채워지므로 voiceschanged 때 다시 부릅니다 */
+function koVoices(){
+  if (!canSpeak) return [];
+  var vs;
+  try { vs = window.speechSynthesis.getVoices() || []; } catch(e){ return []; }
+  return vs.filter(function(v){ return !!v && /^ko/i.test(v.lang || ''); });
+}
+/* 자동으로 고를 목소리 — 서울 표준어 톤을 우선(Google 한국의 > SunHi > Yuna > Heami > Microsoft > 기타) */
+var VOICE_PREF = ['google 한국의','google','sunhi','yuna','heami','microsoft','유나','선히','samsung','삼성'];
+function autoVoice(list){
+  list = list || koVoices();
+  if (!list.length) return null;
+  var best = null, bestScore = -1;
+  list.forEach(function(v){
+    var n = String(v.name || '').toLowerCase();
+    var cloud = v.localService ? 0 : 1;   /* 구글 클라우드 목소리가 표준어에 더 가깝습니다 */
+    var score = 0;
+    for (var i=0;i<VOICE_PREF.length;i++){
+      if (n.indexOf(VOICE_PREF[i]) >= 0){ score = (VOICE_PREF.length - i) * 10 + cloud; break; }
+    }
+    if (!score) score = cloud || (v.default ? 1 : 0);
+    if (score > bestScore){ bestScore = score; best = v; }
+  });
+  return best;
+}
+/* 지금 쓸 목소리 — 저장한 목소리가 이 기기에 없으면 자동 선택으로 되돌립니다 */
+function currentVoice(){
+  var list = koVoices();
+  var uri = voiceCfg().voiceURI;
+  if (uri){
+    var hit = list.filter(function(v){ return v.voiceURI === uri; })[0];
+    if (hit) return hit;
+  }
+  return autoVoice(list);
+}
+function voiceLabel(){
+  var v = currentVoice();
+  return v ? (v.name || '기기 목소리') : '기기 기본 목소리';
+}
+/* 실제 발화 — 고른 프리셋의 pitch·rate와 목소리를 그대로 씁니다.
+   opt.force 이면 음성 OFF 상태에서도 냅니다(미리듣기는 직접 누른 것이므로). */
+function speak(text, opt){
+  opt = opt || {};
+  if (!canSpeak) return false;
+  if (!opt.force && !voiceOn()) return false;
   try {
     window.speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR'; u.rate = 0.95;   /* 0.85보다 조금 빠르고 1.02보다 차분한 속도 */
+    var p = voicePreset(voiceCfg().voicePreset);
+    var v = currentVoice();
+    u.lang = (v && v.lang) ? v.lang : 'ko-KR';
+    if (v) u.voice = v;
+    u.rate = p.rate; u.pitch = p.pitch; u.volume = 1;
     window.speechSynthesis.speak(u);
-  } catch(e){ /* 음성 실패는 화면 동작과 무관 */ }
+    return true;
+  } catch(e){ return false; }   /* 음성 실패는 화면 동작과 무관 */
+}
+/* 미리듣기 — 실제 호명과 똑같이 띵동 차임벨 뒤 650ms에 읽습니다 */
+var previewTimer = null;
+function previewVoice(){
+  if (!canSpeak){ toast('이 브라우저에서는 목소리 미리듣기를 쓸 수 없어요.', {kind:'err'}); return; }
+  clearTimeout(previewTimer);
+  try { window.speechSynthesis.cancel(); } catch(e){}
+  var go = function(){ speak(VOICE_SAMPLE, { force:true }); };
+  if (playDingDong()) previewTimer = setTimeout(go, 650);
+  else go();
 }
 function namesOf(ids){ return ids.map(function(id){ return P(id) ? P(id).name : ''; }).filter(Boolean).join(', '); }
 /* 입장 알림 전 ‘띵~동♪’ 차임벨 — Web Audio API. 울리지 못하면 false를 돌려주고 바로 음성만 냅니다. */
@@ -1039,7 +1170,9 @@ function playDingDong(){
 var announceTimer = null;
 function announce(idx, m){
   if (!m || !voiceOn()) return;
-  var line = (idx + 1) + '번 코트, ' + namesOf(m.teamA) + ', ' + namesOf(m.teamB) + ', 입장하세요.';
+  /* v10 — 마침표로 또박또박 끊습니다(쉼표로 이으면 끝음이 올라가 사투리처럼 들립니다).
+     예: “띵동♪ 1번 코트. 김민수, 박성호. 이재훈, 정대현. 입장하세요.” */
+  var line = (idx + 1) + '번 코트. ' + namesOf(m.teamA) + '. ' + namesOf(m.teamB) + '. 입장하세요.';
   clearTimeout(announceTimer);
   if (playDingDong()){
     /* 띵동이 끝난 뒤(약 650ms) 음성이 나오게 — 소리와 겹치지 않습니다. */
@@ -1067,6 +1200,113 @@ function toggleVoice(){
   if (state.settings.voice){
     speak('음성 안내를 켰습니다.');
   }
+}
+
+/* ===== v10 — 🎙️ 목소리 · 말투 선택 창 =====
+   · 말투 프리셋 4종 + 이 기기의 한국어 목소리 목록을 각각 [▶ 들어보기]로 비교합니다.
+   · 누르면 바로 이 기기에 저장되고(되돌리기 쉬움), 코트 호명부터 새 설정으로 나갑니다. */
+function openVoicePicker(){
+  if (!canSpeak){ toast('이 브라우저에서는 음성 안내를 쓸 수 없어요.', {kind:'err'}); return; }
+  var body = document.createElement('div');
+  body.innerHTML =
+    '<p class="note" style="margin-bottom:11px">스피커로 <b>직접 들어 보고</b> 고르세요. 고른 말투·목소리는 <b>이 기기에만</b> 저장되고, 코트 입장 호명에 그대로 쓰입니다.<br>' +
+      '[▶ 들어보기]는 실제와 똑같이 <b>띵동 차임벨 → “1번 코트. 김민수, 박성호. 이재훈, 정대현. 입장하세요.”</b>로 나옵니다.</p>' +
+    '<div class="vsec"><div class="vsec-t">말투 · 억양 <small>4가지 중 하나 (추천: 아나운서 차분형)</small></div><div class="vlist" id="vpPresets"></div></div>' +
+    '<div class="vsec"><div class="vsec-t">이 기기의 한국어 목소리 <small id="vpCount"></small></div><div class="vlist" id="vpVoices"></div>' +
+      '<p class="note" id="vpVNote" style="margin-top:7px"></p></div>' +
+    '<p class="note" style="margin-top:9px;border-top:1px solid var(--line2);padding-top:9px">' +
+      '끝음이 올라가 사투리처럼 들리면 <b>말투</b>를 <b>아나운서 차분형</b>으로, <b>목소리</b>를 <b>Google 한국의</b>처럼 표준어 목소리로 골라 주세요.<br>' +
+      '목소리를 더 늘리려면 안드로이드 <b>설정 → 언어 및 입력 → 텍스트 음성 변환</b>에서 한국어 음성 데이터를 받으면 됩니다.</p>';
+  var preBox = $('#vpPresets', body), vBox = $('#vpVoices', body);
+
+  function renderPresets(){
+    var selId = voiceCfg().voicePreset;
+    preBox.innerHTML = VOICE_PRESETS.map(function(p){
+      var on = selId === p.id;
+      return '<div class="vcard' + (on ? ' on' : '') + '" data-vp="' + p.id + '" role="button" tabindex="0">' +
+        '<span class="vck" aria-hidden="true">' + (on ? '✓' : '') + '</span>' +
+        '<div class="vtxt"><div class="vname">' + esc(p.name) + (p.tag ? ' <span class="tag">' + p.tag + '</span>' : '') + '</div>' +
+          '<div class="vdesc">' + esc(p.desc) + '</div>' +
+          '<div class="vnum">pitch ' + p.pitch.toFixed(2) + ' · rate ' + p.rate.toFixed(2) + '</div></div>' +
+        '<button class="vplay" type="button" data-vpplay="' + p.id + '">▶ 들어보기</button></div>';
+    }).join('');
+  }
+  function voiceDesc(v){
+    if (!v) return '이 기기의 기본 한국어 목소리로 읽습니다';
+    return (v.lang || 'ko') + (v.localService ? ' · 기기에 설치된 목소리' : ' · 클라우드 음성');
+  }
+  function renderVoices(){
+    var list = koVoices();
+    var want = voiceCfg().voiceURI;
+    /* 저장한 목소리가 이 기기에 없으면(다른 기기 설정을 옮겨 온 경우) 자동으로 보입니다 */
+    var selURI = (want && list.some(function(v){ return v.voiceURI === want; })) ? want : '';
+    var cnt = $('#vpCount', body);
+    if (cnt) cnt.textContent = list.length ? (list.length + '개') : '';
+    var html = '<div class="vcard' + (!selURI ? ' on' : '') + '" data-vpv="" role="button" tabindex="0">' +
+        '<span class="vck" aria-hidden="true">' + (!selURI ? '✓' : '') + '</span>' +
+        '<div class="vtxt"><div class="vname">자동 <span style="font-weight:700;color:var(--ink3);font-size:10.5px">(표준어 우선 · 추천)</span></div>' +
+          '<div class="vdesc">' + esc(voiceDesc(autoVoice(list))) + '</div></div>' +
+        '<button class="vplay" type="button" data-vpvplay="">▶ 들어보기</button></div>';
+    html += list.map(function(v){
+      var on = !!selURI && v.voiceURI === selURI;
+      return '<div class="vcard' + (on ? ' on' : '') + '" data-vpv="' + esc(v.voiceURI) + '" role="button" tabindex="0">' +
+        '<span class="vck" aria-hidden="true">' + (on ? '✓' : '') + '</span>' +
+        '<div class="vtxt"><div class="vname">' + esc(v.name || '한국어 목소리') + '</div>' +
+          '<div class="vdesc">' + esc(voiceDesc(v)) + '</div></div>' +
+        '<button class="vplay" type="button" data-vpvplay="' + esc(v.voiceURI) + '">▶ 들어보기</button></div>';
+    }).join('');
+    vBox.innerHTML = html;
+    var note = $('#vpVNote', body);
+    if (note) note.innerHTML = list.length
+      ? '여러 개면 <b>Google 한국의</b>·<b>SunHi</b>·<b>Yuna</b>가 서울 표준어에 가장 가깝습니다. 이름이 같아도 기기마다 소리가 다르니 꼭 들어 보세요.'
+      : '이 기기에 한국어 목소리 목록이 아직 안 떠요 — <b>자동</b>으로 읽고, 잠시 뒤 이 창을 다시 열면 목록이 나타납니다.';
+  }
+  renderPresets(); renderVoices();
+
+  body.addEventListener('click', function(e){
+    var el = e.target.closest ? e.target.closest('[data-vpplay],[data-vp],[data-vpvplay],[data-vpv]') : null;
+    if (!el) return;
+    if (el.hasAttribute('data-vpplay')){
+      saveVoiceCfg({ voicePreset: el.getAttribute('data-vpplay') });
+      renderPresets(); previewVoice(); return;
+    }
+    if (el.hasAttribute('data-vp')){
+      saveVoiceCfg({ voicePreset: el.getAttribute('data-vp') });
+      renderPresets(); previewVoice(); return;
+    }
+    if (!vBox.contains(el)) return;
+    if (el.hasAttribute('data-vpvplay')){
+      saveVoiceCfg({ voiceURI: el.getAttribute('data-vpvplay') });
+      renderVoices(); previewVoice(); return;
+    }
+    saveVoiceCfg({ voiceURI: el.getAttribute('data-vpv') });
+    renderVoices(); previewVoice();
+  });
+  /* 카드에 초점이 있을 때 Enter·스페이스로도 들어보기 */
+  body.addEventListener('keydown', function(e){
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var el = e.target;
+    if (!el || !el.classList || el.classList.contains('vplay')) return;
+    if (el.hasAttribute && (el.hasAttribute('data-vp') || el.hasAttribute('data-vpv'))){
+      e.preventDefault(); el.click();
+    }
+  });
+  /* 목소리 목록은 브라우저에 따라 늦게 채워짐 — voiceschanged + 몇 번 다시 그리기 */
+  var onVC = function(){ renderVoices(); };
+  try { window.speechSynthesis.addEventListener('voiceschanged', onVC); } catch(e){}
+  var relist = [350, 1000, 2200].map(function(t){ return setTimeout(renderVoices, t); });
+  openModal({
+    title:'🎙️ 목소리 · 말투 선택',
+    sub:'직접 들어 보고 고르세요 — 고른 값은 이 기기에만 저장됩니다.',
+    wide:true, body:body,
+    actions:[{ label:'닫기', kind:'primary' }],
+    onClose:function(){
+      try { window.speechSynthesis.removeEventListener('voiceschanged', onVC); } catch(e){}
+      relist.forEach(clearTimeout);
+      clearTimeout(previewTimer);
+      try { window.speechSynthesis.cancel(); } catch(e){}
+    }
+  });
 }
 
 /* ------------------------------ 상태 ------------------------------ */
@@ -5705,6 +5945,8 @@ function openMoreMenu(){
   var body = document.createElement('div');
   body.innerHTML =
     '<div style="display:flex;flex-direction:column;gap:7px">' +
+      '<button class="btn" data-mo="voice" style="justify-content:flex-start;border:2px solid var(--greenB);background:var(--greenL);color:var(--greenD);font-weight:900;font-size:13px;padding:11px 12px">🎙️ 목소리 · 말투 선택 <small style="font-weight:700;color:var(--greenD)">(' + esc(voicePreset(voiceCfg().voicePreset).name) + ' · ' + esc(voiceLabel()) + ')</small></button>' +
+      '<div style="border-top:1px solid var(--line2);margin:1px 0 2px"></div>' +
       '<button class="btn" data-mo="endMeeting" style="justify-content:flex-start;border:2px solid var(--red);background:var(--redL);color:var(--red);font-weight:800;font-size:13px;padding:11px 12px">🧹 모임 종료 · 명단 전체 비우기 <small style="font-weight:700;color:var(--red)">(명단·기록 삭제)</small></button>' +
       '<div style="border-top:1px solid var(--line2);margin:1px 0 2px"></div>' +
       '<label class="swrow" for="swAutoFill"><span class="sw-t">🎯 코트가 비면 대기열 자동 채우기<small>코트가 비어 있을 때 대기열을 6경기까지 미리 만들어 둡니다</small></span><input type="checkbox" id="swAutoFill"><span class="sw-u" aria-hidden="true"></span></label>' +
@@ -5740,6 +5982,7 @@ function openMoreMenu(){
     if (!b) return;
     var act = b.dataset.mo;
     m.close();
+    if (act === 'voice'){ openVoicePicker(); return; }
     if (act === 'courts'){ openCourtPicker($('#btnCourt')); return; }
     if (act === 'testfill'){ openTestPlayers(); return; }
     if (act === 'testclear'){ brkClearTest(); return; }
@@ -5913,7 +6156,8 @@ function openHelp(){
       '<li><b>비어 있는 코트</b>를 고르면 그 경기를 그대로 옮기고, <b>경기 중인 코트</b>를 고르면 <b>두 경기를 서로 맞바꿉니다.</b> 경과 시간은 이어집니다.</li>' +
       '<li>옮긴 뒤 <b>⋯ → ↩ 되돌리기</b>로 되돌릴 수 있어요.</li></ul>' +
       '<b>⑦ 음성 안내 · 코트 반짝임</b>' +
-      '<ul><li>코트에 선수가 들어갈 때 <b>“띵동~ 3번 코트, 김민수, 박성호, 이재훈, 정대현, 입장하세요”</b>처럼 읽어 줍니다. 입장 전에 <b>띵~동♪ 차임벨</b>이 먼저 울리고, 안내는 <b>조금 천천히</b> 나옵니다.</li>' +
+      '<ul><li>코트에 선수가 들어갈 때 <b>“띵동~ 1번 코트. 김민수, 박성호. 이재훈, 정대현. 입장하세요.”</b>처럼 읽어 줍니다. 입장 전에 <b>띵~동♪ 차임벨</b>이 먼저 울리고, 안내는 <b>조금 천천히</b> 나갑니다.</li>' +
+      '<li>음성이 사투리처럼 들리면 <b>⋯ → 🎙️ 목소리 · 말투 선택</b>에서 <b>말투 4종</b>과 이 기기의 <b>한국어 목소리</b>를 하나씩 <b>[▶ 들어보기]</b>로 비교해 고르세요(고른 값은 이 기기에만 저장).</li>' +
       '<li>위쪽 <b>[🔊 음성]</b>을 누르면 끄고 켤 수 있어요(끈 상태는 이 기기에 저장).</li>' +
       '<li>입장한 코트는 <b>초록 테두리로 반짝</b>이고, 15분이 넘으면 <b>빨간 테두리</b>로 바뀍니다.</li></ul>' +
       '<b>⑧ 고정 멤버 입장 👥</b>' +
