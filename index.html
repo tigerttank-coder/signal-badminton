@@ -1102,7 +1102,8 @@ function speak(text, opt){
     var p = voicePreset(voiceCfg().voicePreset);
     var v = currentVoice();
     u.lang = (v && v.lang) ? v.lang : 'ko-KR';
-    if (v) u.voice = v;
+    /* 목소리 지정이 거부되는 브라우저가 있어도 위 lang으로 읽도록 따로 감쌈 */
+    try { if (v) u.voice = v; } catch(e2){}
     u.rate = p.rate; u.pitch = p.pitch; u.volume = 1;
     window.speechSynthesis.speak(u);
     return true;
