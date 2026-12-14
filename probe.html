@@ -1250,7 +1250,7 @@ function loadTouch(){
 loadTouch();
 
 function syncUrlNow(){
-  try { var v = localStorage.getItem(LS_SYNC_URL); if (v && /^https:\/\//.test(v)) return v.trim(); } catch(e){}
+  try { var v = null; /* probe: 저장된 동기화 주소도 무시 */ if (v && /^https:\/\//.test(v)) return v.trim(); } catch(e){}
   return SYNC_URL || '';
 }
 function setSyncUrl(v){
