@@ -983,15 +983,63 @@ function speak(text){
   try {
     window.speechSynthesis.cancel();
     var u = new SpeechSynthesisUtterance(text);
-    u.lang = 'ko-KR'; u.rate = 1.02;
+    u.lang = 'ko-KR'; u.rate = 0.85;
     window.speechSynthesis.speak(u);
   } catch(e){ /* 음성 실패는 화면 동작과 무관 */ }
 }
-function namesOf(ids){ return ids.map(function(id){ return P(id) ? P(id).name : ''; }).filter(Boolean).join(' '); }
-/* 코트 입장 호명 — “1번 코트, 김민수 박성호 대 이재훈 정대현 입장하세요.” */
+function namesOf(ids){ return ids.map(function(id){ return P(id) ? P(id).name : ''; }).filter(Boolean).join(', '); }
+/* 입장 알림 전 ‘띵~동♪’ 차임벨 — Web Audio API. 울리지 못하면 false를 돌려주고 바로 음성만 냅니다. */
+var dingCtx = null;
+/* 첫 손짓(탭·키)에 오디오를 미리 열어 둡니다 — 태블릿에서 차임벨이 조용해지지 않도록 */
+var audioUnlocked = false;
+function unlockAudio(){
+  if (audioUnlocked) return;
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try {
+    if (!dingCtx) dingCtx = new AC();
+    if (dingCtx.state === 'suspended' && dingCtx.resume) dingCtx.resume();
+    audioUnlocked = true;
+  } catch(e){}
+}
+document.addEventListener('pointerdown', unlockAudio, { passive:true });
+document.addEventListener('keydown', unlockAudio);
+function playDingDong(){
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return false;
+  try {
+    if (!dingCtx) dingCtx = new AC();
+    if (dingCtx.state === 'suspended' && dingCtx.resume) dingCtx.resume();
+    var t0 = dingCtx.currentTime + 0.02;
+    /* 880Hz(‘띵’) → 659Hz(‘동’) — 사인파, 부드러운 감쇄. 두 음이 약 0.65초에 끝납니다. */
+    [[880, 0, 0.35], [659, 0.26, 0.38]].forEach(function(n){
+      var osc = dingCtx.createOscillator();
+      var gain = dingCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(n[0], t0 + n[1]);
+      gain.gain.setValueAtTime(0.0001, t0 + n[1]);
+      gain.gain.exponentialRampToValueAtTime(0.22, t0 + n[1] + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + n[1] + n[2]);
+      osc.connect(gain);
+      gain.connect(dingCtx.destination);
+      osc.start(t0 + n[1]);
+      osc.stop(t0 + n[1] + n[2] + 0.02);
+    });
+    return true;
+  } catch(e){ return false; }
+}
+/* 코트 입장 호명 — “띵동~ 1번 코트, 김민수, 박성호, 이재훈, 정대현, 입장하세요.” */
+var announceTimer = null;
 function announce(idx, m){
-  if (!m) return;
-  speak((idx + 1) + '번 코트, ' + namesOf(m.teamA) + ' 대 ' + namesOf(m.teamB) + ' 입장하세요.');
+  if (!m || !voiceOn()) return;
+  var line = (idx + 1) + '번 코트, ' + namesOf(m.teamA) + ', ' + namesOf(m.teamB) + ', 입장하세요.';
+  clearTimeout(announceTimer);
+  if (playDingDong()){
+    /* 띵동이 끝난 뒤(약 650ms) 음성이 나오게 — 소리와 겹치지 않습니다. */
+    announceTimer = setTimeout(function(){ speak(line); }, 650);
+  } else {
+    speak(line);
+  }
 }
 /* 코트가 새로 채워질 때: 초록 테두리 반짝임 + 음성 호명 */
 var flashTimers = {};
@@ -5858,7 +5906,7 @@ function openHelp(){
       '<li><b>비어 있는 코트</b>를 고르면 그 경기를 그대로 옮기고, <b>경기 중인 코트</b>를 고르면 <b>두 경기를 서로 맞바꿉니다.</b> 경과 시간은 이어집니다.</li>' +
       '<li>옮긴 뒤 <b>⋯ → ↩ 되돌리기</b>로 되돌릴 수 있어요.</li></ul>' +
       '<b>⑦ 음성 안내 · 코트 반짝임</b>' +
-      '<ul><li>코트에 선수가 들어갈 때 <b>“3번 코트, 김민수 박성호 대 이재훈 정대현 입장하세요”</b>처럼 읽어 줍니다.</li>' +
+      '<ul><li>코트에 선수가 들어갈 때 <b>“띵동~ 3번 코트, 김민수, 박성호, 이재훈, 정대현, 입장하세요”</b>처럼 읽어 줍니다. 입장 전에 <b>띵~동♪ 차임벨</b>이 먼저 울리고, 안내는 <b>조금 천천히</b> 나옵니다.</li>' +
       '<li>위쪽 <b>[🔊 음성]</b>을 누르면 끄고 켤 수 있어요(끈 상태는 이 기기에 저장).</li>' +
       '<li>입장한 코트는 <b>초록 테두리로 반짝</b>이고, 15분이 넘으면 <b>빨간 테두리</b>로 바뀍니다.</li></ul>' +
       '<b>⑧ 고정 멤버 입장 👥</b>' +
