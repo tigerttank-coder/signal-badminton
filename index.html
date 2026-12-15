@@ -506,7 +506,13 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qtag.nocount{background:var(--amberL); color:var(--amber)}
 /* ===== v45 — 자동 모드(자동 투입·자동 운영)에서는 [↑]·[투입]·[취소]를 숨겨 이름이 그 자리까지 씁니다 ===== */
 body.autoq .qcard .qact{display:none}
-body.qwide.autoq .qcard{grid-template-rows:minmax(0,1fr); row-gap:0}
+/* v12 — 버튼 줄이 사라진 만큼 빈 열·행 간격 없이 번호와 이름만 (내멋78과 동일) */
+body.autoq .qcard{grid-template-columns:var(--qordw,38px) minmax(0,1fr); padding-right:10px}
+body.autoq .qcard .qord{align-self:center; margin-top:0}
+body.autoq .qcard .qmain{align-self:center}
+@media (min-width:901px){
+  body.qwide.autoq .qcard{grid-template-rows:minmax(0,1fr); row-gap:0}
+}
 
 .qact{display:flex; align-items:center; gap:4px; flex:0 0 auto}
 .mini{
@@ -518,10 +524,10 @@ body.qwide.autoq .qcard{grid-template-rows:minmax(0,1fr); row-gap:0}
 .mini.inject:disabled{opacity:.4; cursor:not-allowed}
 .mini.ordn{width:16px; padding:3px 0; text-align:center}
 /* 대기열 카드 버튼 — [↑] [투입] [취소] 큼직하게 */
-.qcard .mini{font-size:12.5px; font-weight:800; padding:0 8px; min-height:34px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; letter-spacing:-.3px}
+.qcard .mini{font-size:12.5px; font-weight:800; padding:0 10px; min-height:36px; border-radius:8px; display:inline-flex; align-items:center; justify-content:center; letter-spacing:-.3px}
 .qcard .mini.inject{font-weight:900; color:var(--greenD); border-color:var(--greenB); background:var(--greenL)}
 .qcard .mini.inject:disabled{opacity:1; color:var(--ink2); background:var(--panel2); border-color:var(--line2); border-style:dashed; cursor:not-allowed}
-.qcard .mini.ordn{width:30px; padding:0; font-size:14px}
+.qcard .mini.ordn{width:34px; padding:0; font-size:14px}
 .qcard .mini.del:hover{border-color:#dcb1a8; color:var(--red); background:var(--redL)}
 
 /* ---------- 수동 매칭 고정 박스 (우측 대기열 패널 상단) ---------- */
