@@ -2795,48 +2795,63 @@ function brkSetSave(){
   } catch(e){}
 }
 
-/* ------------------------------ 테스트 인원 ------------------------------ */
+/* ------------------------------ 테스트 인원 ------------------------------
+   v13 — 가상 이름(테스트00 · 김민준 …)을 만들지 않고 '고정 멤버'로 채웁니다.
+   ① 아직 입장하지 않은 고정 멤버를 명단 순서대로 먼저 넣고,
+   ② 그래도 목표 인원(코트×10명)에 모자라면 그만큼만 게스트(테스트01G · 테스트02G …)로 채웁니다.
+   · [바꾸기]/[넣기] — 오늘 명단을 비우고 처음부터 고정 멤버 순서대로.
+   · [지금 명단에 추가] — 이미 입장한 사람은 그대로 두고, 빠진 고정 멤버부터 목표 인원까지.
+   · 테스트로 넣은 사람은 모두 test 표시 → [⋯ → 🧹 테스트 인원만 비우기]로 한 번에 빠집니다.
+   ------------------------------------------------------------------ */
 function brkTestCount(){ return Math.max(4, (state.courtCount || 4) * 10); }
 
-var BRK_SUR = ['김','이','박','최','정','강','조','윤','장','임','한','오','서','신','권','황','안','송',
-  '류','홍','전','고','문','손','양','배','백','허','유','남','심','노','하','곽','성','차','주','우','구',
-  '민','진','나','지','엄','채','원','천','방','공','현','함','변','염','여','추','도','석','선','설','마',
-  '길','연','위','표','명','기','반','왕','금','옥','육','인','맹','제','모','탁','국','어','은','편','용','예'];
-var BRK_GN_M = ['민준','도현','준영','우성','민석','상우','세훈','태호','동현','민재','재현','태윤','성호','지훈',
-  '현우','승민','규현','동욱','지원','현수','정민','영재','종민','병규','광수','철민','대현','명수','인호','용준',
-  '한결','시우','건우','재윤','상현','영민','동수','기현','태식','정훈','민혁','승현','우진','선우','도영','하람',
-  '진우','석현','원준','재석','동하','규민','정환','태현','상준','윤호'];
-var BRK_GN_F = ['서연','지우','하은','서윤','민서','지유','윤서','채원','수아','지민','예린','유진','나연','소미',
-  '미래','다은','하영','은비','하늘','지혜','유나','가은','다연','세아','예나','아린','시은','주아','혜원','소연',
-  '나윤','은서','서아','하린','수민','지아','예원','채윤','유림','소율','다혜','현서','지수','보라','아영','세린',
-  '민지','해인','은지','슬기','가연','서현','정원','채린'];
-/* 6:4 정도 — 40명이면 남 24 · 여 16 (각 4의 배수에 가깝게) */
-var BRK_LV_SEQ = ['S','A','A','A','B','B','B','B','B','C','C','C','C','C','D','D','D','D','E','E'];
-
-function brkNames(n, taken){
-  var used = {}, out = [];
-  (taken || []).forEach(function(x){ used[String(x)] = 1; });
-  var guard = 0;
-  while (out.length < n && guard++ < n * 60){
-    var sur = BRK_SUR[Math.floor(Math.random() * BRK_SUR.length)];
-    var isM = out.length % 2 === 0;
-    var pool = isM ? BRK_GN_M : BRK_GN_F;
-    var gn = pool[Math.floor(Math.random() * pool.length)];
-    var nm = sur + gn;
-    if (used[nm]) continue;
-    used[nm] = 1;
-    out.push(nm);
+/* 목표 n명을 어떻게 채울지 미리 계산만 한다 — 명단은 건드리지 않는다 */
+function brkTestPlan(n, replace){
+  var keep = replace ? [] : state.players.slice();
+  var taken = {}, haveFid = {}, loose = {};
+  keep.forEach(function(p){
+    var b = baseName(p.name);
+    taken[b] = 1;
+    if (p.fid) haveFid[p.fid] = 1;
+    else if (!loose[b]) loose[b] = p;
+  });
+  var need = Math.max(0, n - keep.length);
+  var mem = [], link = [], list = fixedMembers();
+  for (var i = 0; i < list.length && mem.length < need; i++){
+    var f = list[i];
+    if (haveFid[f.id]) continue;
+    var same = loose[baseName(f.name)];
+    if (same){                     /* 이름만 같고 fid가 없던 선수는 그 고정 멤버로 잇는다(입장 카운트가 맞도록) */
+      link.push({ f: f, p: same });
+      haveFid[f.id] = 1;
+      delete loose[baseName(f.name)];
+      continue;
+    }
+    mem.push(f);
+    haveFid[f.id] = 1;
+    taken[baseName(f.name)] = 1;
   }
-  var i = 2;
-  while (out.length < n){                       /* 이름이 모자라면 번호를 붙인다 */
-    out.push('선수' + i++);
-  }
-  return out;
+  return { target: n, replace: !!replace, keep: keep, mem: mem, link: link,
+           need: need, guests: Math.max(0, need - mem.length), fixedAll: list.length };
 }
 
-function brkAddTest(replace, mixMode){
+/* 안내 문구 — '고정 멤버 21명 + 게스트 7명을 더 넣어 40명으로' */
+function brkPlanWords(plan){
+  if (!plan.need) return '이미 <b>' + plan.keep.length + '명</b>이라 목표 <b>' + plan.target + '명</b>을 넘어 더 넣을 사람이 없어요';
+  var parts = [];
+  if (plan.mem.length) parts.push('고정 멤버 <b>' + plan.mem.length + '명</b>');
+  if (plan.guests) parts.push('게스트 <b>' + plan.guests + '명</b>');
+  if (!parts.length) return '넣을 사람이 없어요';
+  return parts.join(' + ') + (plan.replace ? '을 넣어' : '을 더 넣어') + ' <b>' + plan.target + '명</b>으로';
+}
+
+function brkAddTest(replace){
   var n = brkTestCount();
-  var names = brkNames(n, state.players.map(function(p){ return p.name; }));
+  var plan = brkTestPlan(n, replace);
+  if (!plan.need){
+    toast('이미 ' + plan.keep.length + '명이라 목표 ' + n + '명을 넘어요 — [명단 바꾸기]로 처음부터 다시 채워 보세요.', {kind:'warn', ms:4200});
+    return;
+  }
   pushUndo();
   if (replace){
     state.players = [];
@@ -2844,23 +2859,42 @@ function brkAddTest(replace, mixMode){
     state.history = [];
     state.courts = new Array(state.courtCount).fill(null);
   }
-  var mCount = brkMixM(n, mixMode);
-  var t = now();
-  for (var i=0; i<n; i++){
-    var isM = i < mCount;
-    var p = makePlayer({
-      name: names[i],
-      gender: isM ? 'M' : 'F',
-      level: BRK_LV_SEQ[i % BRK_LV_SEQ.length],
-      intensity: (i % 5 === 0 || i % 5 === 3) ? '즐겜' : '빡겜',
-      jo: t - (n - i) * 3000
-    });
+  /* 이름만 같고 fid가 없던 선수는 고정 멤버로 이어 둔다 */
+  plan.link.forEach(function(x){ x.p.fid = x.f.id; });
+  var taken = {};
+  state.players.forEach(function(p){ taken[baseName(p.name)] = 1; });
+  var t = now(), idx = 0, total = plan.need;
+  function nextJo(){ return t - (total - idx++) * 3000; }   /* 고정 멤버 순서대로 오래 기다린 차례 */
+  /* ① 고정 멤버 — 아직 입장하지 않은 사람을 명단 순서대로 */
+  var memNames = [];
+  plan.mem.forEach(function(f){
+    var p = makePlayer({ name: uniqueName(f.name, taken), fid: f.id, games: 0, jo: nextJo() });
     p.test = true;
     state.players.push(p);
+    taken[baseName(p.name)] = 1;
+    f.checkedIn = true;
+    memNames.push(p.name);
+  });
+  /* ② 목표 인원에 모자라는 만큼만 게스트 — 이름 끝 G (테스트01G · 테스트02G …) */
+  var gi = 1, gNames = [];
+  for (var g = 0; g < plan.guests; g++){
+    var nm;
+    do { nm = guestName('테스트' + (gi < 10 ? '0' + gi : String(gi))); gi++; } while (taken[nm]);
+    taken[nm] = 1;
+    var gp = makePlayer({ name: nm, games: 0, jo: nextJo() });
+    gp.test = true;
+    state.players.push(gp);
+    gNames.push(nm);
   }
   state.players = normalize(state).players;
   save(); render();
-  toast('테스트 인원 ' + n + '명을 넣었어요 (남 ' + mCount + ' · 여 ' + (n - mCount) + ') — ⋯ → 테스트 인원만 비우기로 지울 수 있어요', {kind:'warn', ms:4200});
+  var msg = '고정 멤버 ' + memNames.length + '명';
+  if (memNames.length) msg += '(' + memNames[0] + (memNames.length > 1 ? ' 외 ' + (memNames.length - 1) + '명' : '') + ')';
+  if (gNames.length) msg += ' + 게스트 ' + gNames.length + '명(' + gNames[0] + (gNames.length > 1 ? ' 외' : '') + ')';
+  if (plan.link.length) msg += ' · 이름만 같던 ' + plan.link.length + '명은 고정 멤버로 이어 붙였어요';
+  msg += ' → ' + (replace ? '' : '지금 명단에 더해 ') + '총 ' + state.players.length + '명 · 입장 ' + fixedInCount() + '/' + fixedMembers().length;
+  msg += ' — ⋯ → 테스트 인원만 비우기로 지울 수 있어요';
+  toast(msg, {kind:'warn', ms:5200});
 }
 
 function brkClearTest(){
@@ -2894,56 +2928,30 @@ function brkClearTest(){
   });
 }
 
-/* 테스트 인원 성별 구성 — 6:4 혼합(기본)·남자만·여자만 */
-function brkMixM(n, mixMode){
-  var m;
-  if (mixMode === 'M') m = n;
-  else if (mixMode === 'F') m = 0;
-  else {
-    m = Math.round(n * 0.6 / 4) * 4;
-    if (m < 4) m = 4;
-    if (m > n - 4) m = n - 4;
+/* 테스트 인원 안내 — 고정 멤버로 채우는 방식(v13) */
+function brkTestBody(n, exist){
+  var all = fixedMembers().length, inN = fixedInCount();
+  var keepPlan = brkTestPlan(n, false), freshPlan = brkTestPlan(n, true);
+  var out = '<p class="note">지금 <b>코트 ' + state.courtCount + '면</b> 기준 <b>' + n + '명</b>을 채웁니다.<br>' +
+    '가상 이름 대신 <b>고정 멤버 ' + all + '명</b> 가운데 아직 입장하지 않은 분을 <b>명단 순서대로</b> 먼저 넣고, ' +
+    '모자라는 인원만 게스트(<b>테스트01G</b> …)로 채워요.<br>' +
+    '지금 입장 <b>' + inN + '/' + all + '</b> · 테스트로 넣은 사람은 <b>⋯ → 🧹 테스트 인원만 비우기</b>로 한 번에 뺄 수 있어요.</p>';
+  if (exist){
+    out += '<p class="note" style="margin-top:8px">· <b>지금 명단에 추가</b> — 오늘 입장한 <b>' + exist + '명</b>은 그대로 두고 ' + brkPlanWords(keepPlan) + '</p>' +
+      '<p class="note" style="margin-top:4px">· <b>명단 바꾸기</b> — 오늘 명단을 비우고 ' + brkPlanWords(freshPlan) + '</p>';
+  } else {
+    out += '<p class="note" style="margin-top:8px">· <b>넣기</b> — ' + brkPlanWords(freshPlan) + '</p>';
   }
-  return m;
-}
-function brkTestBody(n, mixMode, exist){
-  var m = brkMixM(n, mixMode);
-  return '<p class="note">지금 <b>코트 ' + state.courtCount + '면</b> 기준으로 가상 선수 <b>' + n + '명</b>(코트×10명)을 만듭니다.<br>' +
-    '남 <b>' + m + '명</b> · 여 <b>' + (n - m) + '명</b>, 급수 <b>S~E</b>와 <b>빡겜·즐겜</b>을 골고루 섞습니다.' +
-    (exist ? '<br><br>지금 명단에 <b>' + exist + '명</b>이 있어요. 어떻게 할까요?' : '') + '</p>';
-}
-function brkTestPicker(n, cur){
-  return '<div class="brkmix" id="brkMix">' +
-    '<span class="brkmixt">성별 구성</span>' +
-    '<button type="button" class="brkmixb' + (cur === 'mix' ? ' on' : '') + '" data-mix="mix">남·여 혼합 <small>6:4</small></button>' +
-    '<button type="button" class="brkmixb' + (cur === 'M' ? ' on' : '') + '" data-mix="M">남자만</button>' +
-    '<button type="button" class="brkmixb' + (cur === 'F' ? ' on' : '') + '" data-mix="F">여자만</button>' +
-    '</div>';
+  return out;
 }
 function openTestPlayers(){
   var n = brkTestCount();
   var exist = state.players.length;
-  var mixMode = BRK_SET.testMix || 'mix';
   var body = document.createElement('div');
-  body.innerHTML = '<div id="brkTestBody"></div>' + brkTestPicker(n, mixMode);
-  var info = body.querySelector('#brkTestBody');
-  function paint(){
-    info.innerHTML = brkTestBody(n, mixMode, exist);
-    $$('#brkMix .brkmixb', body).forEach(function(b){
-      b.classList.toggle('on', b.getAttribute('data-mix') === mixMode);
-    });
-  }
-  paint();
-  body.addEventListener('click', function(e){
-    var b = e.target.closest ? e.target.closest('.brkmixb') : null;
-    if (!b) return;
-    mixMode = b.getAttribute('data-mix');
-    BRK_SET.testMix = mixMode; brkSetSave();
-    paint();
-  });
+  body.innerHTML = '<div id="brkTestBody">' + brkTestBody(n, exist) + '</div>';
   var acts = [{ label:'취소', kind:'ghost' }];
-  if (exist) acts.push({ label:'지금 명단에 추가', onClick: function(c){ c(); brkAddTest(false, mixMode); } });
-  acts.push({ label: exist ? '명단 바꾸기' : '넣기', kind:'primary', onClick: function(c){ c(); brkAddTest(!!exist, mixMode); } });
+  if (exist) acts.push({ label:'지금 명단에 추가', onClick: function(c){ c(); brkAddTest(false); } });
+  acts.push({ label: exist ? '명단 바꾸기' : '넣기', kind:'primary', onClick: function(c){ c(); brkAddTest(true); } });
   openModal({ title:'🧪 테스트 인원 넣기 (코트×10명)', body: body, actions: acts });
 }
 
@@ -3146,11 +3154,11 @@ function openBracketModal(){
   $('#brkReroll', body).addEventListener('click', function(){ pushUndo(); run(); });
   $('#brkTest', body).addEventListener('click', function(){
     var exist = state.players.length;
-    var go = function(replace){ brkAddTest(replace, 'mix'); waitNote(); };   /* v11 — 인원을 넣어도 대진은 바로 짜지 않습니다 */
+    var go = function(replace){ brkAddTest(replace); waitNote(); };   /* v11 — 인원을 넣어도 대진은 바로 짜지 않습니다 */
     if (!exist){ go(true); return; }
     openModal({
       title: '🧪 테스트 인원',
-      body: '<p class="note">가상 선수 <b>' + brkTestCount() + '명</b>을 넣어 대진표를 시험합니다.<br>지금 명단(' + exist + '명)에 <b>추가</b>하거나 <b>바꾸기</b>를 고르세요.</p>',
+      body: brkTestBody(brkTestCount(), exist),
       actions: [
         { label:'취소', kind:'ghost' },
         { label:'추가', onClick:function(c){ c(); go(false); } },
