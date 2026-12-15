@@ -582,6 +582,7 @@ body.qwide.autoq .qcard{grid-template-rows:minmax(0,1fr); row-gap:0}
   box-shadow:0 24px 70px -20px rgba(0,0,0,.65);
 }
 .modal.wide{max-width:620px}
+.modal.xwide{max-width:960px}
 .mhead{padding:13px 16px 10px; border-bottom:1px solid var(--line2); position:relative; flex:0 0 auto}
 .mhead h2{font-size:16px; font-weight:800; letter-spacing:-.5px; padding-right:28px}
 .mhead p{font-size:11.5px; color:var(--ink2); margin-top:3px; line-height:1.5; font-weight:600}
@@ -864,6 +865,42 @@ table.brk td.bc.x{background:var(--purpleL)}
   .brkseg-b{flex:1 1 44%}
   .brkpctb{flex:1 1 28%}
   .brkfield input{width:56px}
+}
+/* ===== v11 — 자동매칭 창: 게임 수 − / + 버튼 · 태블릿 손가락 터치 크기 =====
+   · 창을 넓게(최대 960px) 열고, 손으로 누르는 버튼은 높이 48~50px · 글씨 15~16px 로 키웁니다. */
+.modal.xwide .mhead h2{font-size:19px}
+.modal.xwide .mhead p{font-size:12.5px}
+.modal.xwide .mbody{font-size:14px}
+.modal.xwide .mfoot .btn{min-height:46px; font-size:14.5px; padding:0 18px}
+.modal.xwide .brkinfo{font-size:13.5px; line-height:1.6}
+.brkrow{gap:14px; margin-bottom:12px; align-items:center}
+.brkgames{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.brkgames-t{font-size:14px; font-weight:900; color:var(--ink); letter-spacing:-.3px}
+.brkstep{display:flex; align-items:center; border:1.5px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel)}
+.brkstepb{font-family:inherit; width:58px; height:50px; padding:0; border:0; background:var(--panel2); color:var(--ink); font-size:26px; font-weight:900; line-height:1; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:background .15s, color .15s, transform .06s}
+.brkstepb:hover:not(:disabled){background:var(--greenL); color:var(--greenD)}
+.brkstepb:active:not(:disabled){transform:scale(.94)}
+.brkstepb:disabled{opacity:.32; cursor:not-allowed}
+.brkstep input{width:82px; height:50px; padding:0; border:0; border-left:1.5px solid var(--line); border-right:1.5px solid var(--line); background:var(--panel); color:var(--ink); font-family:inherit; font-size:24px; font-weight:900; text-align:center; -moz-appearance:textfield; appearance:textfield}
+.brkstep input::-webkit-outer-spin-button, .brkstep input::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+.brkstep input:focus{outline:2px solid var(--green); outline-offset:-2px}
+.brkplan{font-size:12.5px; line-height:1.55}
+.brkacts{gap:9px; margin-bottom:12px}
+.brkacts .btn{min-height:50px; padding:0 18px; font-size:15px; font-weight:900; border-radius:12px; justify-content:center}
+.brkacts .btn.primary{font-size:16.5px; font-weight:900; padding:0 24px}
+.brktop{gap:10px; margin-bottom:12px}
+.brktop .btn{min-height:48px; padding:0 16px; font-size:15px; font-weight:900; border-radius:12px}
+.brkstat span{font-size:12.5px; padding:6px 11px}
+.modal.xwide .brkwrap{max-height:56vh}
+.brkwait{padding:34px 16px; text-align:center; line-height:1.8; font-size:16px; font-weight:900; color:var(--ink2); letter-spacing:-.4px}
+.brkwait b{color:var(--greenD)}
+.brkwait em{display:block; margin-top:8px; font-style:normal; font-size:13px; font-weight:800; color:var(--ink3); letter-spacing:-.2px}
+@media (max-width:900px){
+  .brkstepb{width:54px; height:48px; font-size:24px}
+  .brkstep input{width:70px; height:48px; font-size:22px}
+  .brkacts .btn{flex:1 1 46%; padding:0 10px; font-size:13.5px}
+  .brkacts .btn.primary{font-size:15px}
+  .brkwait{font-size:14.5px; padding:24px 10px}
 }
 </style>
 </head>
@@ -1816,7 +1853,7 @@ function openModal(opt){
   var mask = document.createElement('div');
   mask.className = 'mask';
   var box = document.createElement('div');
-  box.className = 'modal' + (opt.wide ? ' wide' : '');
+  box.className = 'modal' + (opt.wide ? ' wide' : '') + (opt.xwide ? ' xwide' : '');
   box.innerHTML =
     '<div class="mhead"><h2>' + esc(opt.title) + '</h2>' +
     (opt.sub ? '<p>' + opt.sub + '</p>' : '') +
@@ -2917,7 +2954,14 @@ function openBracketModal(){
       '<button class="btn" id="brkTest" type="button" title="가상 선수를 채워 대진표를 시험합니다">🧪 테스트 인원</button>' +
     '</div>' +
     '<div class="brkrow">' +
-      '<label class="brkfield" for="brkGames">인당 목표 게임 수 <input type="number" id="brkGames" min="3" max="12" step="1" value="' + BRK_SET.games + '"></label>' +
+      '<div class="brkgames">' +
+        '<span class="brkgames-t">인당 목표 게임 수</span>' +
+        '<div class="brkstep">' +
+          '<button class="brkstepb" id="brkMinus" type="button" aria-label="게임 수 줄이기">−</button>' +
+          '<input type="number" id="brkGames" min="3" max="12" step="1" inputmode="numeric" aria-label="인당 목표 게임 수" value="' + BRK_SET.games + '">' +
+          '<button class="brkstepb" id="brkPlus" type="button" aria-label="게임 수 늘리기">+</button>' +
+        '</div>' +
+      '</div>' +
       '<span class="brkplan" id="brkPlanNote"></span>' +
     '</div>' +
     '<div class="brkacts">' +
@@ -2933,7 +2977,7 @@ function openBracketModal(){
   var m = openModal({
     title: '🤖 자동 매칭 대진표',
     sub: '급수 구분 없이 <b>전원 같은 레벨 랜덤</b> — 같은 파트너 0쌍 · 연속 출전 없이 코트를 꽉 채워 짭니다.',
-    wide: true,
+    xwide: true,
     body: body,
     actions: [{ label:'닫기', kind:'ghost' }]
   });
@@ -2966,7 +3010,25 @@ function openBracketModal(){
     var t = Math.ceil(matches / C) || 1;
     $('#brkPlanNote', body).innerHTML = '약 <b>' + matches + '경기</b> · 코트 ' + C + '면 → <b>' + t + '타임</b>';
   }
-  $('#brkGames', body).addEventListener('input', planNote);
+  /* 게임 수 — [−] [숫자] [+] 로 올리고 내립니다(직접 숫자 입력도 그대로 됩니다) */
+  var gIn = $('#brkGames', body);
+  function gamesNow(){ return clamp(parseInt(gIn.value, 10) || BRK_SET.games, 3, 12); }
+  function paintGames(){
+    var g = gamesNow();
+    $('#brkMinus', body).disabled = (g <= 3);
+    $('#brkPlus', body).disabled = (g >= 12);
+    planNote();
+    return g;
+  }
+  function setGames(v){
+    var g = clamp(v, 3, 12);
+    gIn.value = String(g);
+    return paintGames();
+  }
+  $('#brkMinus', body).addEventListener('click', function(){ setGames(gamesNow() - 1); });
+  $('#brkPlus', body).addEventListener('click', function(){ setGames(gamesNow() + 1); });
+  gIn.addEventListener('input', paintGames);
+  gIn.addEventListener('change', function(){ setGames(gamesNow()); });
 
   function chips(st, fullCourt){
     var out = [];
@@ -3002,24 +3064,42 @@ function openBracketModal(){
     return '<table class="brk" style="min-width:' + Math.max(600, 64 + C * 130) + 'px"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table>';
   }
 
+  /* 대진표에 넣을 선수가 4명 미만일 때 안내 */
+  function shortage(pool){
+    var queued = state.queue.filter(function(q){ return q.mode === 'bracket'; }).length;
+    var msg = '<div class="bempty" style="padding:22px 12px;text-align:center;line-height:1.7">' +
+      '지금 대진표에 넣을 수 있는 선수가 <b>' + pool.length + '명</b>이에요.<br>4명 이상이어야 대진표를 짤 수 있습니다.';
+    if (queued) msg += '<br><br>이미 <b>대진표 ' + queued + '경기</b>가 대기열에 있어서 모두 경기·대기 중으로 잡혀 있어요.<br>' +
+      '새로 짜려면 대기열을 비우거나 <b>⋯ → 🧹 모임 종료</b>로 명단을 비운 뒤 다시 짜세요.';
+    msg += '<br><br>아래 <b>🧪 테스트 인원</b>으로 가상 선수를 넣어 시험해 볼 수도 있어요.</div>';
+    return msg;
+  }
+
+  /* 대진표를 만들기 전 — 옵션만 보여 주고 결과 자리는 안내로 둡니다(v11) */
+  function waitNote(){
+    var pool = info();
+    var games = setGames(gamesNow());
+    cur = null;
+    statBox.innerHTML = '';
+    note.innerHTML = '';
+    if (pool.length < 4){ wrap.innerHTML = shortage(pool); return; }
+    var C = fitCourts(pool.length);
+    wrap.innerHTML = '<div class="brkwait">' +
+      '<b>게임 수를 확인한 뒤 [대진표 만들기]를 눌러 주세요.</b>' +
+      '<em>인당 ' + games + '게임 · 코트 ' + C + '면 · ' + pool.length + '명</em>' +
+    '</div>';
+  }
+
   function run(){
     var pool = info();
-    var games = clamp(parseInt($('#brkGames', body).value, 10) || 7, 3, 12);
-    $('#brkGames', body).value = String(games);
+    var games = setGames(gamesNow());
     BRK_SET.games = games;
     BRK_SET.mode = 'level';
     BRK_SET.mixedPct = 0;
     brkSetSave();
-    planNote();
     if (pool.length < 4){
       statBox.innerHTML = '';
-      var queued = state.queue.filter(function(q){ return q.mode === 'bracket'; }).length;
-      var msg = '<div class="bempty" style="padding:22px 12px;text-align:center;line-height:1.7">' +
-        '지금 대진표에 넣을 수 있는 선수가 <b>' + pool.length + '명</b>이에요.<br>4명 이상이어야 대진표를 짤 수 있습니다.';
-      if (queued) msg += '<br><br>이미 <b>대진표 ' + queued + '경기</b>가 대기열에 있어서 모두 경기·대기 중으로 잡혀 있어요.<br>' +
-        '새로 짜려면 대기열을 비우거나 <b>⋯ → 🧹 모임 종료</b>로 명단을 비운 뒤 다시 짜세요.';
-      msg += '<br><br>아래 <b>🧪 테스트 인원</b>으로 가상 선수를 넣어 시험해 볼 수도 있어요.</div>';
-      wrap.innerHTML = msg;
+      wrap.innerHTML = shortage(pool);
       cur = null;
       note.innerHTML = '';
       return;
@@ -3060,7 +3140,7 @@ function openBracketModal(){
   $('#brkReroll', body).addEventListener('click', function(){ pushUndo(); run(); });
   $('#brkTest', body).addEventListener('click', function(){
     var exist = state.players.length;
-    var go = function(replace){ brkAddTest(replace, 'mix'); run(); };
+    var go = function(replace){ brkAddTest(replace, 'mix'); waitNote(); };   /* v11 — 인원을 넣어도 대진은 바로 짜지 않습니다 */
     if (!exist){ go(true); return; }
     openModal({
       title: '🧪 테스트 인원',
@@ -3081,7 +3161,7 @@ function openBracketModal(){
     brkAskRegister(cur, function(){ m.close(); });
   });
 
-  run();
+  waitNote();   /* v11 — 창을 열어도 대진표를 바로 짜지 않고 게임 수를 고다이 기다립니다 */
 }
 
 /* =====================================================================

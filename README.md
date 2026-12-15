@@ -38,7 +38,10 @@
 
 ### ② 자동 매칭 — 대진표
 
-위쪽 **[🤖 자동매칭]** → 창에서 **인당 목표 게임 수**(기본 7)만 정하고 **[대진표 만들기]**.
+위쪽 **[🤖 자동매칭]** → 창에서 **인당 게임 수**를 `[−] [숫자] [＋]` 버튼으로 정하고 **[대진표 만들기]**.
+
+- 창을 열거나 **🧪 테스트 인원**을 넣어도 대진표는 **바로 짜지 않습니다** — 게임 수를 확인한 뒤 **[대진표 만들기]**를 눌렀을 때만 짜집니다.
+- 태블릿에서 손으로 누르기 편하게 창을 **넓게(최대 960px)**, 버튼을 **높이 48~50px · 글씨 15~16px**로 키웠습니다.
 
 - **빈 코트 없이** 코트를 꽉 채워 타임별로 짭니다.
 - 짜는 순서: ① **같은 파트너 금지(0쌍)** → ② **연속 출전 금지** → ③ **상대 재회 최소화**(같은 4인 반복 없음).
@@ -77,7 +80,7 @@
 | --- | --- |
 | localStorage | `signal.badminton.*` (보드 `signal.badminton.board.v1`, 체크인 화면 `signal.badminton.checkin.ui.v1`) |
 | BroadcastChannel | `signal.badminton` |
-| 서비스 워커 캐시 | `signal-badminton-v5` |
+| 서비스 워커 캐시 | `signal-badminton-v11` |
 | 공유 저장소(SYNC_URL) | 시그널 전용 Apps Script `/exec` (Script Properties `signal_state_v1` · Drive `signal-badminton-state.json`) — 다른 보드와 섞이지 않습니다 |
 | 현황 페이지 | `https://tigerttank-coder.github.io/signal-badminton/status.html` |
 | 참가 신청(설문) 시트 | **쓰지 않음** (survey.html 없음) |
