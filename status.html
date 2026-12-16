@@ -256,6 +256,35 @@ h1,h2,p{margin:0}
 .qnames .nm.b{grid-column:3; text-align:left}
 .qnames .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center}
 .qnames .vs{grid-row:2; grid-column:2; font-size:.52em; font-weight:900; color:var(--ink3); letter-spacing:.5px; line-height:1; margin:.12em 0; text-align:center; white-space:nowrap}
+/* ===== v16 — 대기열 대타 3색 (⏰ 지각 주황 · 😴 휴식 보라 · 🏃 조퇴 파랑) =====
+   대타로 들어간 자리의 이름만 색 칩으로 보여 줍니다. 코트 카드는 그대로 검정입니다.
+   칩 글자가 박스 정중앙에 오도록 위/아래 여백은 부팅 때 글꼴을 재서 --subPT/--subPB 로 정합니다(calibrateSubChip). */
+.qnames .qn{white-space:nowrap}
+.qnames .qn.sub{
+  display:inline-flex; align-items:center; justify-content:center; vertical-align:baseline;
+  line-height:1; padding:var(--subPT,.14em) .32em var(--subPB,.08em);
+  border-radius:.3em; font-weight:900; letter-spacing:-.4px;
+}
+.qnames .qn.sub.late{color:#d97706; background:#fdf0d5; box-shadow:inset 0 0 0 .045em rgba(217,119,6,.42)}
+.qnames .qn.sub.rest{color:#7c3aed; background:#f1eafe; box-shadow:inset 0 0 0 .045em rgba(124,58,237,.38)}
+.qnames .qn.sub.leave{color:#2563eb; background:#e5eeff; box-shadow:inset 0 0 0 .045em rgba(37,99,235,.38)}
+/* 내 이름이 대타면 색은 그대로 두고 테두리만 내 색으로 한 겹 */
+.qnames .qn.sub.on{box-shadow:inset 0 0 0 .045em rgba(0,0,0,.06), 0 0 0 2px var(--meB)}
+@media (prefers-color-scheme: dark){
+  .qnames .qn.sub.late{color:#fcd34d; background:rgba(217,119,6,.22); box-shadow:inset 0 0 0 .045em rgba(217,119,6,.55)}
+  .qnames .qn.sub.rest{color:#c4b5fd; background:rgba(124,58,237,.24); box-shadow:inset 0 0 0 .045em rgba(124,58,237,.55)}
+  .qnames .qn.sub.leave{color:#93c5fd; background:rgba(37,99,235,.24); box-shadow:inset 0 0 0 .045em rgba(37,99,235,.55)}
+}
+/* 대타 색 범례 — 대타가 대기열에 한 명이라도 있을 때만 한 줄 */
+.qlegend{display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:2px 2px 6px;
+  font-size:10.5px; font-weight:800; color:var(--ink3); letter-spacing:-.2px}
+.qlegend[hidden]{display:none}
+.qlegend .lb{font-weight:900; color:var(--ink2)}
+.qlegend i{font-style:normal; font-weight:900; padding:1px 6px; border-radius:6px; white-space:nowrap;
+  box-shadow:inset 0 0 0 1px var(--skLine, rgba(0,0,0,.1))}
+.qlegend i.k-late{color:#d97706; background:#fdf0d5; --skLine:rgba(217,119,6,.42)}
+.qlegend i.k-rest{color:#7c3aed; background:#f1eafe; --skLine:rgba(124,58,237,.38)}
+.qlegend i.k-leave{color:#2563eb; background:#e5eeff; --skLine:rgba(37,99,235,.38)}
 /* 배지(다음 입장·내 차례·⚡이벤트·게임수 제외)는 카드 오른쪽에 떠 있게(absolute) 두어
    카드 높이를 늘리지 않습니다 — 배지가 있든 없든 모든 대기열 카드 높이가 같습니다.
    이름은 지금처럼 카드 가운데 그대로 두고, 배지가 있는 카드만 양쪽에 같은 여백을 주어
@@ -400,6 +429,7 @@ h1,h2,p{margin:0}
       <span class="n" id="queueCnt">0</span>
       <span class="hint" id="queueHint"></span>
     </div>
+    <div class="qlegend" id="qLegend" hidden aria-label="대기열 대타 색 구분"><span class="lb">대타</span><i class="k-late">⏰ 지각</i><i class="k-rest">😴 휴식</i><i class="k-leave">🏃 조퇴</i></div>
     <div class="qlist" id="queue"></div>
   </section>
 
@@ -505,7 +535,12 @@ function snapshotFromBoard(s){
              teamA:m.teamA.map(pk), teamB:m.teamB.map(pk) };
   });
   var queue = (s.queue||[]).filter(function(q){ return q && Array.isArray(q.teamA) && Array.isArray(q.teamB); })
-    .map(function(q){ return { teamA:q.teamA.map(pk), teamB:q.teamB.map(pk), event:!!q.event, countGame:q.countGame!==false }; });
+    .map(function(q){
+      var ids = q.teamA.concat(q.teamB).map(function(p){ return p && p.id; });
+      var subs = (Array.isArray(q.subs) ? q.subs : []).filter(function(e){ return e && ids.indexOf(e.id) >= 0; })
+        .map(function(e){ return { id:e.id, type:e.type }; });
+      return { teamA:q.teamA.map(pk), teamB:q.teamB.map(pk), event:!!q.event, countGame:q.countGame!==false, subs:subs };
+    });
   var players = s.players.map(function(p){
     return { id:p.id, name:p.name, level:normLevel(p.level), gender:p.gender==='F'?'F':'M',
              games:parseInt(p.games,10)||0, status:p.status||'idle' };
@@ -654,6 +689,25 @@ function locate(){
 }
 
 /* ------------------------------ 렌더 ------------------------------ */
+/* ===== v16 — 대타 칩의 위/아래 여백 맞춤 (게임보드와 같은 규칙) =====
+   한글 잉크가 줄 상자 안에서 앉는 자리가 글꼴마다 달라서, 글꼴의 ascent/descent 를 재서
+   위/아래 여백 차이를 정합니다. 칩 높이는 어느 기기에서나 1.22em 으로 같습니다. */
+function calibrateSubChip(){
+  try{
+    var c = document.createElement('canvas').getContext('2d');
+    if (!c) return;
+    c.font = '900 100px ' + (getComputedStyle(document.body).fontFamily || 'sans-serif');
+    var m = c.measureText('시그널');
+    var A = m.fontBoundingBoxAscent, D = m.fontBoundingBoxDescent;
+    if (!A || !D) return;
+    var R = (A + D) / 100;
+    var d = 0.07 - 0.844 * (R - 1);
+    d = Math.max(-0.22, Math.min(0.10, d));
+    var s = document.documentElement.style;
+    s.setProperty('--subPT', ((0.22 + d) / 2).toFixed(3) + 'em');
+    s.setProperty('--subPB', ((0.22 - d) / 2).toFixed(3) + 'em');
+  }catch(e){}
+}
 function render(){
   renderStat();
   renderMeBadge();
@@ -733,13 +787,28 @@ function renderMeBadge(){
   if (clr) clr.hidden = !me;
 }
 
-function courtRow(ids, cls){
+function subTypeOf(subs, id){
+  if (!id || !Array.isArray(subs)) return '';
+  for (var i=0;i<subs.length;i++){
+    var e = subs[i];
+    if (e && e.id === id && (e.type === 'late' || e.type === 'rest' || e.type === 'leave')) return e.type;
+  }
+  return '';
+}
+function courtRow(ids, cls, subs){
   var html = '', ns = ids.map(function(p){ return p; });
   var first = ns[0], second = ns.slice(1);
   var on = function(p){ return isMe(p) ? ' on' : ''; };
-  html += '<span class="nm a ' + cls + on(first) + '">' + esc(first ? first.name : '') + '</span>';
+  /* v16 — 대타로 들어간 자리는 이름만 3색 칩으로 (코트 카드는 subs 를 넘기지 않아 그대로) */
+  var name = function(p){
+    if (!p) return '';
+    var t = subTypeOf(subs, p.id);
+    if (!t) return esc(p.name);
+    return '<span class="qn sub ' + t + (isMe(p) ? ' on' : '') + '" data-sub="' + t + '">' + esc(p.name) + '</span>';
+  };
+  html += '<span class="nm a ' + cls + on(first) + '">' + name(first) + '</span>';
   html += '<span class="sep ' + cls + '" aria-hidden="true">·</span>';
-  html += '<span class="nm b ' + cls + '">' + second.map(function(p){ return '<span class="' + (isMe(p)?'on':'') + '">' + esc(p.name) + '</span>'; }).join(' · ') + '</span>';
+  html += '<span class="nm b ' + cls + '">' + second.map(function(p){ return name(p); }).join(' · ') + '</span>';
   return html;
 }
 
@@ -850,8 +919,11 @@ function renderQueue(){
     return;
   }
   var loc = locate();
+  var anySub = false;
   wrap.innerHTML = list.map(function(q, i){
     var mine = (loc.where === 'queue' && loc.pos === i+1);
+    var subs = Array.isArray(q.subs) ? q.subs : [];
+    if (subs.length) anySub = true;
     var tags = (mine ? '<span class="mechip">내 차례</span>' : '') +
                (q.event ? '<span class="qtag ev">⚡이벤트</span>' : '') +
                (q.countGame === false ? '<span class="qtag nocount">게임수 제외</span>' : '') +
@@ -859,10 +931,12 @@ function renderQueue(){
     /* 대진표 번호 배지는 v4에서 없앴습니다 — 대기열에는 이름만 크게 보입니다 */
     return '<div class="qcard' + (i===0?' next':'') + (q.event?' ev':'') + (mine?' me':'') + '">' +
       '<span class="qord">' + (i+1) + '</span>' +
-      '<div class="qmain"><div class="qnames">' + courtRow(q.teamA, 'r1') + '<span class="vs">VS</span>' + courtRow(q.teamB, 'r2') + '</div></div>' +
+      '<div class="qmain"><div class="qnames">' + courtRow(q.teamA, 'r1', subs) + '<span class="vs">VS</span>' + courtRow(q.teamB, 'r2', subs) + '</div></div>' +
       '<div class="qsub">' + tags + '</div>' +
     '</div>';
   }).join('');
+  var leg = $('#qLegend');
+  if (leg) leg.hidden = !anySub;
   fitNames();
 }
 
@@ -1041,6 +1115,7 @@ function bind(){
 function boot(){
   readMe();
   bind();
+  calibrateSubChip();   /* v16 — 대타 칩 위/아래 여백을 이 기기 글꼴에 맞춤 */
   var url = syncUrlNow();
   var local = readLocalLive();
   /* 공유 저장소 주소가 있으면 첫 응답을 기다립니다.

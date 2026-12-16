@@ -89,9 +89,13 @@
 - **[▶ 경기 시작하기]** 또는 휴식 **[▶ 진행 재개]** 를 누르면 빈 코트를 한 번에 다 채우지 않고 **1코트씩 차례대로** 투입합니다 — 시그널 고유의 **띵동 차임벨 + 선택한 목소리·말투 호명**이 끝난 뒤 약 **700ms**(음성 OFF면 **1200ms**, 안전 6500ms) 텀을 두고 다음 코트로 넘어가 앞 코트 안내가 끊기지 않습니다.
 - 코트 **[종료]** 는 지금처럼 그 코트만 바로 채웁니다.
 
-### ⑤ 대타 3색 표시 (v15)
+### ⑤ 대타 3색 표시 (v15 · 칩 정렬 v16)
 
 대기열 카드에서 **대타로 들어간 이름만** 3색으로 구분합니다 — **⏰ 지각 주황** · **😴 휴식 보라** · **🏃 조퇴 파랑**(은은한 배경 칩). 대타가 한 명이라도 대기열에 있으면 목록 바로 위에 **색 범례**가 한 줄 나오고, 없으면 자리를 차지하지 않고 사라집니다. 표시는 경기마다 함께 저장되어 새로고침해도 그대로 남고, 코트에 올라간 뒤에는 다른 이름과 똑같이 검정으로 보입니다(대타 칩 때문에 한쪽 이름이 길어져도 **VS는 카드 정중앙**).
+
+**v16 — 칩 글자를 박스 정중앙에.** 칩은 `inline-flex` 가운데 정렬에 `vertical-align:baseline` 이라 옆 일반 이름과 **글자 밑선이 정확히 같습니다**. 한글 잉크가 줄 상자에서 앉는 자리는 글꼴마다 달라서(같은 22px 이름도 기기에 따라 칩 안에서 2~3px 다르게 보임) 부팅 때 글꼴 지표를 재서 **위/아래 여백(`--subPT`·`--subPB`)** 을 정합니다 — 칩 높이는 어느 기기에서나 **1.22em** 로 같습니다. 태블릿 22px·넓게 보기 26px·폰 18px 모두 잉크 위/아래 차 **1px 이내**.
+
+**회원 현황(status.html)에도 같은 3색**이 나옵니다. 대타 표시(`subs`)를 현황 스냅샷에 실어 보내고 서버 현황에서도 이어받으므로, 기기를 바꾸거나 회원 폰으로 봐도 대타 이름과 범례가 그대로 보입니다(이 필드가 없던 옛 현황도 그대로 동작).
 
 ## 색상 (프레시 코트 그린)
 
@@ -108,7 +112,7 @@
 | --- | --- |
 | localStorage | `signal.badminton.*` (보드 `signal.badminton.board.v1`, 체크인 화면 `signal.badminton.checkin.ui.v1`) |
 | BroadcastChannel | `signal.badminton` |
-| 서비스 워커 캐시 | `signal-badminton-v15` |
+| 서비스 워커 캐시 | `signal-badminton-v16` |
 | 공유 저장소(SYNC_URL) | 시그널 전용 Apps Script `/exec` (Script Properties `signal_state_v1` · Drive `signal-badminton-state.json`) — 다른 보드와 섞이지 않습니다 |
 | 현황 페이지 | `https://tigerttank-coder.github.io/signal-badminton/status.html` |
 | 참가 신청(설문) 시트 | **쓰지 않음** (survey.html 없음) |
@@ -118,7 +122,7 @@
 ```
 index.html            게임 보드 (태블릿)
 status.html           회원 폰 보기 전용 실시간 현황
-sw.js                 오프라인 실행용 서비스 워커 (signal-badminton-v15)
+sw.js                 오프라인 실행용 서비스 워커 (signal-badminton-v16)
 manifest.webmanifest  홈 화면에 추가
 icon*.png, icon.svg   앱 아이콘
 ```
