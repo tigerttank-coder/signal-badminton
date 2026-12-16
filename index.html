@@ -489,8 +489,9 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qcard.next .qord{background:var(--green); color:#fff}
 .qcard.ev .qord{background:var(--purple); color:#fff}
 .qmain{min-width:0}
-/* 이름은 코트 카드(.cn)와 같은 3칸 그리드 — 1행 팀A, 2행 VS, 3행 팀B. VS는 '·' 바로 아래(가운데 칸) */
-.qnames{display:grid; grid-template-columns:minmax(0,auto) auto minmax(0,auto); grid-template-rows:auto auto auto;
+/* 이름은 코트 카드(.cn)와 같은 3칸 그리드 — 1행 팀A, 2행 VS, 3행 팀B. VS는 '·' 바로 아래(가운데 칸)
+   v15 — 바깥 두 칸을 1fr로 같게 두어, 대타 칩 때문에 한쪽 이름이 넓어져도 VS가 카드 가운데를 벗어나지 않는다 */
+.qnames{display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); grid-template-rows:auto auto auto;
   justify-content:center; align-items:center; column-gap:3px;
   font-size:16px; font-weight:800; letter-spacing:-.5px; line-height:1.22; color:var(--ink)}
 .qnames .r1{grid-row:1}
@@ -499,6 +500,31 @@ main{flex:1 1 auto; min-height:0; display:grid; grid-template-columns:minmax(0,1
 .qnames .nm.b{grid-column:3; text-align:left}
 .qnames .sep{grid-column:2; color:var(--ink3); font-weight:600; text-align:center}
 .qnames .vs{grid-row:2; grid-column:2; font-size:.52em; font-weight:900; color:var(--ink3); letter-spacing:.5px; line-height:1; margin:.12em 0; text-align:center; white-space:nowrap}
+/* ===== v15 — 대타로 들어간 선수 이름만 대기열 카드에서 3색으로 구분(코트 카드는 그대로 검정) =====
+   ⏰ 지각 주황 · 😴 휴식 보라 · 🏃 조퇴 파랑. 글자 크기가 화면마다 달라지므로 여백·모서리를 em으로 맞춘다. */
+.qnames .qn{white-space:nowrap}
+.qnames .qn.sub{
+  /* 박스 안 정중앙 — 한글 글자는 폰트의 어센더/디센더가 비대칭이라, 위 여백을 조금 더 주고
+     줄높이를 그만큼 줄여(.035em) 박스 높이는 예전과 같게 두면서 글자만 아래로 내린다.
+     (정렬 기준선은 그대로라 '이름 · 이름' 사이 다른 일반 이름과 같은 줄에 앉는다) */
+  display:inline-block; padding:.11em .26em .02em; border-radius:.3em; font-weight:900; letter-spacing:-.4px;
+  line-height:1.025;
+}
+.qnames .qn.sub.late{color:#d97706; background:#fdf0d5; box-shadow:inset 0 0 0 .045em rgba(217,119,6,.42)}
+.qnames .qn.sub.rest{color:#7c3aed; background:#f1eafe; box-shadow:inset 0 0 0 .045em rgba(124,58,237,.38)}
+.qnames .qn.sub.leave{color:#2563eb; background:#e5eeff; box-shadow:inset 0 0 0 .045em rgba(37,99,235,.38)}
+/* ===== v15 — 대타 색 범례 (내멋78과 같게) — 대타가 대기열에 한 명이라도 있을 때만 목록 바로 위에 한 줄,
+   없으면 [hidden] 으로 자리를 차지하지 않는다. 색은 위 칩과 같은 값이라 눈으로 바로 연결된다. */
+.qlegend{display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:6px 10px;
+  font-size:10.5px; font-weight:800; color:var(--ink3); letter-spacing:-.2px;
+  border-bottom:1px solid var(--line2); background:var(--panel)}
+.qlegend[hidden]{display:none}
+.qlegend .lb{font-weight:900; color:var(--ink2)}
+.qlegend i{font-style:normal; font-weight:900; padding:1px 6px; border-radius:6px; white-space:nowrap;
+  box-shadow:inset 0 0 0 1px var(--skLine, rgba(0,0,0,.1))}
+.qlegend i.k-late{color:#d97706; background:#fdf0d5; --skLine:rgba(217,119,6,.42)}
+.qlegend i.k-rest{color:#7c3aed; background:#f1eafe; --skLine:rgba(124,58,237,.38)}
+.qlegend i.k-leave{color:#2563eb; background:#e5eeff; --skLine:rgba(37,99,235,.38)}
 .qsub{display:flex; align-items:center; gap:4px; margin-top:2px}
 .qsub:empty{display:none}
 .qtag{font-size:9.5px; font-weight:800; color:var(--ink2); background:var(--line2); padding:1px 5px; border-radius:5px; white-space:nowrap}
@@ -1189,6 +1215,9 @@ table.brk td.bc.x{background:var(--purpleL)}
         <button class="btn primary" type="button" data-act="selQueue">게임 등록</button>
       </div>
     </section>
+
+    <!-- v15 — 대타 색 범례: 대타로 바뀐 이름이 대기열에 있을 때만 보입니다 -->
+    <div class="qlegend" id="qLegend" hidden aria-label="대기열 대타 색 구분"><span class="lb">대타</span><i class="k-late">⏰ 지각</i><i class="k-rest">😴 휴식</i><i class="k-leave">🏃 조퇴</i></div>
 
     <div class="qlist" id="queue"></div>
   </aside>
@@ -2081,6 +2110,18 @@ function normalize(s){
   s.queue = s.queue.filter(function(q){
     return q && q.teamA && q.teamB && q.teamA.concat(q.teamB).every(function(id){ return valid[id]; });
   });
+  /* v15 — 대기열 카드 대타 표시 정리: 그 경기에 실제로 들어 있는 선수만, 종류는 지각·휴식·조퇴만 남긴다 */
+  s.queue.forEach(function(q){
+    if (!Array.isArray(q.subs)){ delete q.subs; return; }
+    var ids = q.teamA.concat(q.teamB), seen = {}, out = [];
+    q.subs.forEach(function(e){
+      if (!e || !isSubType(e.type)) return;
+      var id = String(e.id || '');
+      if (!id || seen[id] || ids.indexOf(id) < 0) return;
+      seen[id] = 1; out.push({ id: id, type: e.type });
+    });
+    if (out.length) q.subs = out; else delete q.subs;
+  });
   /* 오늘 입장 상태는 대기 명단에 있는지로 맞춘다 — 명단에서 빠지면 자동으로 미입장 */
   s.players.forEach(function(p){ if (p.fid && !s.fixedMembers.some(function(f){ return f.id === p.fid; })) p.fid = ''; });
   var inF = {};
@@ -2421,6 +2462,9 @@ function renderDrawer(){
 function renderQueue(){
   var wrap = $('#queue');
   syncAutoQueueClass();
+  /* v15 — 대타가 한 명이라도 대기열에 있으면 색 범례를 보여 주고, 없으면 자리를 차지하지 않게 감춥니다 */
+  var leg = $('#qLegend');
+  if (leg) leg.hidden = !state.queue.some(function(q){ return queueSubList(q).length; });
   /* 자동 운영 모드에서 마지막 경기까지 코트로 들어가 대기열이 비면 원래 2단 화면으로 돌아옵니다 */
   if (queueWide && qwidePrevCount > 0 && !state.queue.length) setQueueWide(false);
   qwidePrevCount = state.queue.length;
@@ -2433,11 +2477,18 @@ function renderQueue(){
   }
   wrap.innerHTML = state.queue.map(function(q, i){
     /* 코트 카드와 같은 3칸 그리드로 팀 이름을 정렬 — 1행 팀1 '·' 팀1, 2행 VS, 3행 팀2 '·' 팀2 */
+    /* v15 — 대타로 들어간 이름만 색 칩으로 감싼다(일반 선수는 기존 그대로 var(--ink)) */
+    var qname = function(id){
+      if (!id) return '';
+      var t = queueSubType(q, id);
+      var label = P(id) ? esc(P(id).name) : '?';
+      if (!t) return '<span class="qn">' + label + '</span>';
+      return '<span class="qn sub ' + t + '" data-sub="' + t + '" title="' + SUB_LABEL[t] + ' 대타">' + label + '</span>';
+    };
     var qrow = function(ids, rowCls){
-      var ns = ids.map(function(id){ return P(id) ? esc(P(id).name) : '?'; });
-      return '<span class="nm ' + rowCls + '">' + (ns[0] || '') + '</span>' +
+      return '<span class="nm ' + rowCls + '">' + qname(ids[0]) + '</span>' +
         '<span class="sep ' + rowCls + '" aria-hidden="true">·</span>' +
-        '<span class="nm b ' + rowCls + '">' + ns.slice(1).join(' · ') + '</span>';
+        '<span class="nm b ' + rowCls + '">' + ids.slice(1).map(qname).join(' · ') + '</span>';
     };
     var hasEmpty = state.courts.some(function(m){ return !m; });
     /* 배지는 이벤트·게임수 제외만 — 대진표 번호 배지는 v44에서 완전히 뺐습니다(이름이 카드 폭을 다 씀) */
@@ -5703,6 +5754,26 @@ function closeMenu(){
      ② 총 게임 수(누적+대기열+이번 대타×2) 적은 사람 ③ 그 경기 3명과 파트너·상대로 겹친 횟수 적은 사람
      ④ 성별 구성·급수 균형 ⑤ 다음 자기 경기가 먼 사람 → 동률은 랜덤.
    ===================================================================== */
+/* ── v15 — 대기열 카드의 대타 표시(지각·휴식·조퇴 3색) ──
+   그 경기(q)마다 subs = [{ id: 대타 선수 id, type: 'late'|'rest'|'leave' }] 로 기억한다.
+   코트 카드는 손대지 않으므로 코트로 올라가면 표시가 사라진다(사양대로). */
+var SUB_LABEL = { late:'⏰ 지각', rest:'😴 휴식', leave:'🏃 조퇴' };
+function isSubType(t){ return t === 'late' || t === 'rest' || t === 'leave'; }
+function queueSubList(q){ return (q && Array.isArray(q.subs)) ? q.subs : []; }
+function queueSubType(q, pid){
+  var list = queueSubList(q);
+  for (var i=0;i<list.length;i++){ if (list[i] && list[i].id === pid && isSubType(list[i].type)) return list[i].type; }
+  return '';
+}
+/* 대타 확정 — 이 자리에 들어간 사람을 그 종류로 기록하고, 대체된 사람의 옛 표시는 지운다 */
+function markQueueSub(q, pid, type, replacedId){
+  if (!q || !pid || !isSubType(type)) return;
+  var ids = q.teamA.concat(q.teamB);
+  if (ids.indexOf(pid) < 0) return;
+  var list = queueSubList(q).filter(function(e){ return e && e.id && e.id !== pid && e.id !== replacedId; });
+  list.push({ id: pid, type: type });
+  q.subs = list.filter(function(e){ return e && isSubType(e.type) && ids.indexOf(e.id) >= 0; });
+}
 function queueHasPlayer(qIdx, pid){
   var q = state.queue[qIdx];
   return !!q && q.teamA.concat(q.teamB).indexOf(pid) >= 0;
@@ -6062,6 +6133,7 @@ function openSubModal(pid){
       if (!q || !sub) return;
       var a = q.teamA.indexOf(targetId); if (a >= 0) q.teamA[a] = sub.id;
       var b = q.teamB.indexOf(targetId); if (b >= 0) q.teamB[b] = sub.id;
+      markQueueSub(q, sub.id, mode, targetId);   /* v15 — 대기열 카드에 지각·휴식·조퇴 색으로 표시 */
       sub.subCount = (parseInt(sub.subCount, 10) || 0) + 1;
       if (!subs[sub.id]){ subs[sub.id] = 1; names.push(sub.name); }
       cnt++;
@@ -7229,7 +7301,8 @@ function openHelp(){
       '<ul><li>지각·휴식·조퇴한 회원이 생기면 위쪽 <b>🔄 대타 투입</b> 버튼, 또는 대기 명단 카드 <b>⋯ → 🔄 대타 처리</b>를 누르세요.</li>' +
       '<li><b>⏰ 지각</b>은 체크한 앞 경기만, <b>😴 휴식</b>은 체크한 경기만 대타로 바꾸고 본인은 계속 뛰고(휴식은 쉬었다가 복귀), <b>🏃 조퇴</b>는 남은 경기 전부를 대타로 바꾸고 본인을 퇴장 처리합니다. 대타는 연속 출전 없이 오늘 적게 뛴 회원부터 <b>알아서</b> 골라 주고, <b>[🎲 다시 뽑기]</b>로 다른 사람으로 바꿀 수 있어요.</li>' +
       '<li>행사 안내·브레이크로 잠시 멈출 때 위쪽 <b>[▶ 진행중]</b>을 누르세요. <b>⏸ 바로 휴식</b>(지금 코트 경기만 마치고 다음 경기는 안 올림) 또는 <b>🏁 이번 타임 완료 후 휴식</b>(전원이 이번 라운드를 한 번씩 마칠 때까지는 올림)을 고릅니다. 빨간 <b>⏸</b>을 다시 누르면 확인 없이 바로 다시 진행합니다.</li>' +
-      '<li><b>🚀 대진표대로 대기열 등록</b>을 누르면 코트는 비워 둔 채 <b>🏸 준비 완료!</b> 창이 뜨고, <b>[▶ 경기 시작하기]</b>를 누르면 <b>1코트씩 차례대로</b> (띵동 + 호명이 끝난 뒤 다음 코트) 올라갑니다.</li></ul>' +
+      '<li><b>🚀 대진표대로 대기열 등록</b>을 누르면 코트는 비워 둔 채 <b>🏸 준비 완료!</b> 창이 뜨고, <b>[▶ 경기 시작하기]</b>를 누르면 <b>1코트씩 차례대로</b> (띵동 + 호명이 끝난 뒤 다음 코트) 올라갑니다.</li>' +
+      '<li><b>대기열 카드에서 대타로 들어간 이름은 색으로 구분</b>됩니다 — <b style="color:#d97706">⏰ 지각 주황</b> · <b style="color:#7c3aed">😴 휴식 보라</b> · <b style="color:#2563eb">🏃 조퇴 파랑</b>. 대기열 목록 바로 위에 <b>색 범례</b>가 함께 나오고(대타가 없으면 사라짐), 코트에 올라간 뒤에는 다른 이름과 똑같이 보입니다.</li></ul>' +
       '<b>⑦ 음성 안내 · 코트 반짝임</b>' +
       '<ul><li>코트에 선수가 들어갈 때 <b>“띵동~ 1번 코트. 김민수, 박성호. 이재훈, 정대현. 입장하세요.”</b>처럼 읽어 줍니다. 입장 전에 <b>띵~동♪ 차임벨</b>이 먼저 울리고, 안내는 <b>조금 천천히</b> 나갑니다.</li>' +
       '<li>음성이 사투리처럼 들리면 <b>⋯ → 🎙️ 목소리 · 말투 선택</b>에서 <b>말투 4종</b>과 이 기기의 <b>한국어 목소리</b>를 하나씩 <b>[▶ 들어보기]</b>로 비교해 고르세요(고른 값은 이 기기에만 저장).</li>' +
