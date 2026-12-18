@@ -1154,7 +1154,7 @@ table.brk td.bc.x{background:var(--purpleL)}
     <button class="btn subopen" id="btnSubOpen" type="button" title="지각·휴식·조퇴로 비는 대진을 대타로 메웁니다 (빡겜 회원 우선, 없으면 활성 회원)"><span aria-hidden="true">🔄</span> 대타 투입</button>
     <button class="btn pausebtn" id="btnPause" type="button" aria-pressed="false" title="행사 안내·브레이크로 잠시 휴식 — 지금 코트 경기만 마치고 새 경기를 올리지 않습니다"><span aria-hidden="true">▶</span> 진행중</button>
     <button class="btn" id="btnEvent">⚡ 이벤트</button>
-    <button class="btn check" id="btnCheck" title="고정 멤버 입장 줄을 엽니다 — 이름을 한 번 누르면 오늘 입장">👥 입장 <b id="checkCount">0/33</b></button>
+    <button class="btn check" id="btnCheck" title="고정 멤버 입장 줄을 엽니다 — 이름을 한 번 누르면 오늘 입장">👥 입장 <b id="checkCount">0/32</b></button>
     <button class="btn voice" id="btnVoice" title="코트 입장을 음성으로 알려줍니다 (말투·목소리는 ⋯ → 🎙️ 목소리 · 말투 선택)">🔊 음성</button>
     <button class="btn icon" id="btnMore" aria-label="설정" title="설정">⋯</button>
   </div>
@@ -1262,7 +1262,7 @@ table.brk td.bc.x{background:var(--purpleL)}
 (function(){
 'use strict';
 /* ── v14 (2026-12-16) — 🔄 대타 투입 · ☕ 전체 휴식 · 🏸 준비 완료 & 순차 코트 투입 ──
-   내멋대로78(v48~v58)에서 검증한 세 가지 운영 기능을 시그널(최대 4코트·설문 없는 고정 33명 체크인)에 맞춰 이식했습니다.
+   내멋대로78(v48~v58)에서 검증한 세 가지 운영 기능을 시그널(최대 4코트·설문 없는 고정 명단 체크인)에 맞춰 이식했습니다.
    · 🔄 대타 투입 — 상단 버튼(또는 선수 카드 ⋯ → 🔄 대타 처리)으로 지각·휴식·조퇴를 처리하고,
      빈 대진 자리는 대타를 알아서 골라 '대상 → 대타'로 보여 준 뒤 [✅ 대타 확정]으로 한 번에 바꿉니다.
      후보는 활성 회원 중 '빡겜'이 있으면 빡겜 우선, 없으면 활성 회원 전체(후보 0명 방지).
@@ -1272,7 +1272,7 @@ table.brk td.bc.x{background:var(--purpleL)}
      가운데 [🏸 준비 완료!] 창을 띄워 [▶ 경기 시작하기]를 기다립니다. 시작하면 빈 코트를 한 번에 다 채우지 않고
      1코트씩 차례로 투입하며, 시그널 고유의 띵동 차임벨 + 선택한 목소리·말투 호명이 끝난 뒤
      약 700ms(음성 OFF면 1200ms, 안전 6500ms) 텀을 두고 다음 코트로 넘어갑니다.
-   · 시그널 고유 기능(최대 4코트 폭 고정 · 고정 멤버 33명 체크인 · 테스트 인원 채우기 · 🎙️ 목소리·말투 선택 · 띵동)은 그대로입니다. */
+   · 시그널 고유 기능(최대 4코트 폭 고정 · 고정 멤버 체크인 · 테스트 인원 채우기 · 🎙️ 목소리·말투 선택 · 띵동)은 그대로입니다. */
 
 /* =====================================================================
    배드민턴 게임보드
@@ -2068,7 +2068,7 @@ function normalize(s){
       since: parseInt(p.since, 10) || now()
     };
   }
-  /* 고정 멤버 — 저장본이 없으면 시그널 33명으로 시작한다 */
+  /* 고정 멤버 — 저장본이 없으면 시그널 32명으로 시작한다 */
   if (!Array.isArray(s.fixedMembers)) s.fixedMembers = defaultFixedMembers();
   s.fixedMembers = s.fixedMembers.filter(function(f){ return f && typeof f === 'object' && f.name; }).map(function(f, i){
     return {
@@ -2092,6 +2092,12 @@ function normalize(s){
     if (!s.fixedMembers.some(function(f){ return f.name === '시그널'; })){
       s.fixedMembers.push({ id: 'fm33', name: '시그널', checkedIn: false });
     }
+  }
+  /* v17 — 고정 명단에서 '전혜정' 님 삭제 : 한 번만(나중에 같은 이름을 직접 다시 넣으면 또 지우지 않도록).
+     기본 명단뿐 아니라 이미 저장해 둔 기기의 fixedMembers 에서도 빠진다. */
+  if (!s.fmDelJeon1){
+    s.fmDelJeon1 = 1;
+    s.fixedMembers = s.fixedMembers.filter(function(f){ return f.name !== '전혜정'; });
   }
   s.ui = s.ui || {};
   s.ui.sort = s.ui.sort || 'games';
@@ -5757,7 +5763,7 @@ function closeMenu(){
    · 휴식: 지각과 똑같이 체크한 경기만 대타로 바꾸고 본인은 계속 뛴다(퇴장·rest 처리 없음).
      이름만 다르게 둔 것은 운영자가 '잠깐 쉬는 사람'으로 기억하기 쉽게 하기 위해서다.
    · 조퇴: 남은 경기 전부를 대타로 바꾸고 본인은 퇴장(away) 처리한다.
-   · 시그널은 설문 없이 고정 33명 체크인 방식이라 회원 강도가 대부분 '보통'이다.
+   · 시그널은 설문 없이 고정 명단 체크인 방식이라 회원 강도가 대부분 '보통'이다.
      그래서 대타 후보 = 활성 회원(퇴장·휴식·대기 제외) 중 '빡겜' 신청자 우선,
      빡겜이 한 명도 없으면 활성 회원 전체 — 대타 후보가 0명이 되는 일을 막는다.
    · 고르는 순서: ① 연속 출전(앞·뒤 대기열 경기, 첫 경기면 지금 코트) 아닌 사람
@@ -6432,7 +6438,7 @@ function uniqueGuestName(raw, taken){
 
 /* =====================================================================
    고정 멤버 · 오늘 입장(체크인)
-   - 모임 사람 33명은 state.fixedMembers 에 한 번만 등록해 두고,
+   - 모임 사람 32명은 state.fixedMembers 에 한 번만 등록해 두고,
      왼쪽 패널에서 이름을 한 번 누르면 '오늘 입장'이 되어 대기 명단(state.players)에 들어갑니다.
    - 대기 명단에 들어간 사람만 코트·대기열·자동 매칭에 참여합니다.
    - 목록에서 급수 배지(S·A·B·C·D·E)를 누르면 그 자리에서 급수를 바꿀 수 있습니다.
@@ -6450,11 +6456,11 @@ try {
 } catch(e){}
 function saveCkUi(){ try { localStorage.setItem(LS_CK_UI, JSON.stringify({ tab: ckTab, open: ckOpen })); } catch(e){} }
 
-/* 시그널 인천여성 배드민턴 모임 — 처음 열 때 들어 있는 고정 멤버 33명 (급수는 현장에서 눌러 바꿉니다)
-   마지막 '시그널'은 v44에서 한 명 더 추가한 자리입니다. */
+/* 시그널 인천여성 배드민턴 모임 — 처음 열 때 들어 있는 고정 멤버 32명 (급수는 현장에서 눌러 바꿉니다)
+   v17에서 '전혜정' 님이 빠져 32명입니다. 마지막 '시그널'은 v44에서 한 명 더 추가한 자리입니다. */
 var SIGNAL_MEMBERS = ['강미례','구지원','권미정','김미숙','김선화','김연미','김윤정','나보영',
   '박선자','박선화','여진희','오경숙','이경춘','이미란','이미숙','이윤희',
-  '이은영','임지영','임혜영','장영선','장영순','장은정','전영숙','전혜정',
+  '이은영','임지영','임혜영','장영선','장영순','장은정','전영숙',
   '정순기','정지영','조영순','진현희','최인순','최현정','최효림','허혜정','시그널'];
 function defaultFixedMembers(){
   return SIGNAL_MEMBERS.map(function(n, i){
@@ -7319,7 +7325,7 @@ function openHelp(){
       '<li>위쪽 <b>[🔊 음성]</b>을 누르면 끄고 켤 수 있어요(끈 상태는 이 기기에 저장).</li>' +
       '<li>입장한 코트는 <b>초록 테두리로 반짝</b>이고, 15분이 넘으면 <b>빨간 테두리</b>로 바뀍니다.</li></ul>' +
       '<b>⑧ 고정 멤버 입장 👥</b>' +
-      '<ul><li>왼쪽 패널 위쪽 <b>고정 멤버</b>에 모임 사람 33명이 들어 있어요. <b>이름을 한 번 누르면 오늘 입장</b>, 한 번 더 누르면 퇴장입니다.</li>' +
+      '<ul><li>왼쪽 패널 위쪽 <b>고정 멤버</b>에 모임 사람 32명이 들어 있어요. <b>이름을 한 번 누르면 오늘 입장</b>, 한 번 더 누르면 퇴장입니다.</li>' +
       '<li><b>오늘 입장</b> 탭은 오늘 나온 사람만 보여 줍니다. <b>＋ 멤버 등록</b>에서 여러 줄 붙여넣기·개별 추가·수정·삭제를 할 수 있어요.</li>' +
       '<li>이름 옆 <b>급수 배지(S·A·B·C·D·E)</b>를 누르면 그 자리에서 급수를 바꿉니다 — 바꾼 급수는 대기 명단과 대진표에 바로 반영됩니다.</li></ul>' +
       '<b>⑨ 자동 채우기 · 통계 · 인쇄 · 내보내기</b>' +
