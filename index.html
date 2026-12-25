@@ -1053,6 +1053,89 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
   body.qwide .tp-tg .on{color:var(--nk)}
 }
 
+/* ===== v21 시안 — 1~2코트: 코트 카드 2장이 박스 1을 위아래 꽉 채우고 크게 =====
+   · data-qbig="1"(코트 1~2면)일 때만 — 3~4면(2×2)과 5~6면(3×2)은 위 v19.1/v20 크기 그대로입니다.
+   · 박스 1(코트 박스) 높이는 652px 그대로(2행 310×2 + 간격 12 + 여백 8×2 + 테두리 2×2 — 카드가 두 행을 걸쳐 632px)라
+     아래 큰 박스 2(지각·휴식·조퇴 + 오늘 현황)와 대기열 위치·높이는 변하지 않습니다.
+   · 카드 1장 = 624×632px @1920(2열) — 안의 글씨·버튼을 약 2배로 키웁니다. */
+@media (min-width:901px){
+  /* 2행 틀(310×2 + 간격 12)은 그대로 두고 카드가 두 행을 걸쳐 채웁니다 — 박스 1 높이가 2·3·4면에서 소수점까지 같게 */
+  body.qwide .courts[data-qbig="1"] .court{grid-row:1 / span 2;
+    padding:calc(var(--qu,1px) * 20) calc(var(--qu,1px) * 20) calc(var(--qu,1px) * 20) calc(var(--qu,1px) * 32);
+    border-radius:calc(var(--qu,1px) * 24); gap:calc(var(--qu,1px) * 16)}
+  body.qwide .courts[data-qbig="1"] .court::before{width:calc(var(--qu,1px) * 8)}
+  body.qwide .courts[data-qbig="1"] .court .ch{gap:calc(var(--qu,1px) * 12)}
+  body.qwide .courts[data-qbig="1"] .court .cnum{font-size:calc(var(--qu,1px) * 42);
+    padding:calc(var(--qu,1px) * 8) calc(var(--qu,1px) * 22) calc(var(--qu,1px) * 7); border-radius:calc(var(--qu,1px) * 20)}
+  body.qwide .courts[data-qbig="1"] .court .cmove{font-size:calc(var(--qu,1px) * 30);
+    padding:calc(var(--qu,1px) * 8) calc(var(--qu,1px) * 18); border-radius:calc(var(--qu,1px) * 16); border-width:calc(var(--qu,1px) * 2)}
+  body.qwide .courts[data-qbig="1"] .court .ctime{gap:calc(var(--qu,1px) * 12)}
+  body.qwide .courts[data-qbig="1"] .court .livedot{width:calc(var(--qu,1px) * 18); height:calc(var(--qu,1px) * 18)}
+  body.qwide .courts[data-qbig="1"] .court .et{font-size:calc(var(--qu,1px) * 56); letter-spacing:-.8px}
+  body.qwide .courts[data-qbig="1"] .court .cbody{gap:calc(var(--qu,1px) * 16)}
+  body.qwide .courts[data-qbig="1"] .court .cn{grid-template-rows:minmax(0,1fr) minmax(0,1fr); letter-spacing:-.8px}
+  body.qwide .courts[data-qbig="1"] .court .cn::before{width:calc(var(--qu,1px) * 4)}
+  body.qwide .courts[data-qbig="1"] .court .cn .vs{font-size:.80em; padding:.28em .44em .24em; margin:0 .12em;
+    box-shadow:0 calc(var(--qu,1px) * 2) calc(var(--qu,1px) * 6) rgba(13,52,42,.20), 0 0 0 3px rgba(255,255,255,.55) inset}
+  body.qwide .courts[data-qbig="1"] .court .cbody .end{height:calc(var(--qu,1px) * 120); font-size:calc(var(--qu,1px) * 52);
+    border-width:calc(var(--qu,1px) * 3); border-radius:calc(var(--qu,1px) * 22); letter-spacing:.22em;
+    box-shadow:0 calc(var(--qu,1px) * 3) calc(var(--qu,1px) * 9) rgba(180,64,47,.10)}
+  /* 빈 코트 — 점선 슬롯 4칸 + [대기열에서 투입 →] 도 같은 비율 */
+  body.qwide .courts[data-qbig="1"] .court.empty{padding:calc(var(--qu,1px) * 20) calc(var(--qu,1px) * 20) calc(var(--qu,1px) * 20) calc(var(--qu,1px) * 24)}
+  body.qwide .courts[data-qbig="1"] .court.empty .ehint, body.qwide .courts[data-qbig="1"] .court .ehintw{font-size:calc(var(--qu,1px) * 30)}
+  body.qwide .courts[data-qbig="1"] .court .cempty{gap:calc(var(--qu,1px) * 14)}
+  body.qwide .courts[data-qbig="1"] .court .cempty .es{border-width:calc(var(--qu,1px) * 3); border-radius:calc(var(--qu,1px) * 18)}
+  body.qwide .courts[data-qbig="1"] .court .inbtn{height:calc(var(--qu,1px) * 120); font-size:calc(var(--qu,1px) * 46);
+    border-width:calc(var(--qu,1px) * 3); border-radius:calc(var(--qu,1px) * 22); gap:calc(var(--qu,1px) * 16)}
+  body.qwide .courts[data-qbig="1"] .court .inbtn .inar{font-size:calc(var(--qu,1px) * 46)}
+}
+
+/* ===== v20.2 — [종료] 확인 창(.modal.endask)을 태블릿에서 아주 누르기 편하게 크게 =====
+   · 경기 종료 확인(confirmEndCourt → askConfirm cls:'endask')에만 적용 — 다른 작은 확인 창은 영향 없음.
+   · 폭 min(680px, 92vw) · 제목 34px · 본문 30/22/21px · 하단 [취소] | [경기 종료] 가로 반반(50:50) · 높이 96px · 글씨 34px
+   · 600px 이하(폰)는 폭 92vw · 버튼 높이 68px · 글씨 24px 안전장치. */
+.modal.endask{max-width:min(680px, 92vw); border-radius:24px}
+.modal.endask .mhead{padding:22px 26px 16px}
+.modal.endask .mhead h2{font-size:34px; letter-spacing:-1px; line-height:1.25; padding-right:56px}
+.modal.endask .mx{right:16px; top:16px; width:48px; height:48px; border-radius:14px; font-size:22px}
+.modal.endask .mbody{padding:20px 26px; font-size:24px}
+.modal.endask .askend{gap:16px}
+.modal.endask .askteams{gap:12px; padding:20px 12px; border-width:2px; border-radius:16px}
+.modal.endask .askteam{font-size:30px; line-height:1.2}
+.modal.endask .askvs{font-size:20px}
+.modal.endask .askmeta{gap:10px; font-size:22px; line-height:1.5}
+.modal.endask .asknote{font-size:21px; line-height:1.5}
+.modal.endask .mfoot{padding:16px 26px calc(22px + env(safe-area-inset-bottom)); gap:14px; flex-wrap:nowrap}
+.modal.endask .mfoot .btn{flex:1 1 0; min-width:0; height:96px; min-height:0; padding:0; margin:0; font-size:34px; font-weight:900;
+  border-radius:18px; letter-spacing:-.3px; justify-content:center; white-space:nowrap}
+.modal.endask .mfoot .btn.ghost{border:2px solid var(--line); background:var(--panel2); color:var(--ink2)}
+.modal.endask .mfoot .btn.danger{border:2px solid var(--red); box-shadow:0 4px 12px -2px rgba(180,64,47,.45)}
+@media (max-width:600px){
+  .modal.endask{max-width:92vw; border-radius:18px}
+  .modal.endask .mhead{padding:14px 16px 10px}
+  .modal.endask .mhead h2{font-size:22px; letter-spacing:-.6px; padding-right:40px}
+  .modal.endask .mx{right:10px; top:10px; width:36px; height:36px; border-radius:11px; font-size:16px}
+  .modal.endask .mbody{padding:14px 16px; font-size:17px}
+  .modal.endask .askend{gap:10px}
+  .modal.endask .askteams{gap:8px; padding:12px 8px; border-radius:12px}
+  .modal.endask .askteam{font-size:20px}
+  .modal.endask .askvs{font-size:14px}
+  .modal.endask .askmeta{gap:6px; font-size:15px}
+  .modal.endask .asknote{font-size:14.5px}
+  .modal.endask .mfoot{padding:10px 14px calc(14px + env(safe-area-inset-bottom)); gap:10px}
+  .modal.endask .mfoot .btn{height:68px; font-size:24px; border-radius:14px}
+}
+
+/* 경기 종료 확인 창 내용 — 기본(수동 화면)은 기존과 같은 크기 */
+.askend{display:flex; flex-direction:column; gap:10px}
+.askteams{display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; background:var(--panel2); border:1px solid var(--line); border-radius:var(--r); padding:13px 10px}
+.askteam{font-size:16px; font-weight:800; color:var(--ink)}
+.askvs{font-size:11px; font-weight:900; color:var(--ink3)}
+.askmeta{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; font-size:13px; font-weight:700; color:var(--ink2)}
+.askmeta b{color:var(--ink)}
+.askelapsed{word-break:keep-all; text-align:center}
+.asknote{margin:0; text-align:center}
+
 /* ---------- 좁은 화면 ---------- */
 @media (max-width:900px){
   body{height:auto; min-height:100dvh; overflow:auto}
@@ -2514,7 +2597,7 @@ function openModal(opt){
   var mask = document.createElement('div');
   mask.className = 'mask';
   var box = document.createElement('div');
-  box.className = 'modal' + (opt.wide ? ' wide' : '') + (opt.xwide ? ' xwide' : '');
+  box.className = 'modal' + (opt.wide ? ' wide' : '') + (opt.xwide ? ' xwide' : '') + (opt.cls ? ' ' + opt.cls : '');
   box.innerHTML =
     '<div class="mhead"><h2>' + esc(opt.title) + '</h2>' +
     (opt.sub ? '<p>' + opt.sub + '</p>' : '') +
@@ -2555,6 +2638,7 @@ function askConfirm(opt){
     var m = openModal({
       title: opt.title,
       body: opt.bodyHtml ? opt.bodyHtml : '<p class="note">' + opt.body + '</p>',
+      cls: opt.cls || '',
       actions: [
         { label: opt.cancel || '취소', kind:'ghost', onClick: function(c){ if(!done){done=true;resolve(false);} c(); } },
         { label: opt.ok || '확인', kind: opt.danger ? 'danger' : 'primary', onClick: function(c){ if(!done){done=true;resolve(true);} c(); } }
@@ -2643,6 +2727,7 @@ function renderCourts(){
   wrap.dataset.courts = String(cn);
   wrap.dataset.rows = cn > 6 ? '2' : '1';
   wrap.dataset.qcols = String(courtQwideCols(cn));   /* v19.1 — 자동 운영: 1~4면 2×2 고정 · 5~6면 3×2 */
+  wrap.dataset.qbig = (cn <= 2) ? '1' : '0';           /* v21 시안 — 자동 운영 1~2면: 카드가 박스 1을 꽉 채우고 크게 */
   var html = state.courts.map(function(m, i){
     var n = i + 1;
     if (!m){
@@ -2714,7 +2799,9 @@ function fitCourtNames(wrap){
   var narrow = (window.innerWidth || 1280) <= 900;
   /* v19 — 자동 운영 화면: 설계 48px 부터 20px 까지 --qu 배율로 (잘리지 않는 가장 큰 글씨) */
   if (document.body.classList.contains('qwide') && !narrow){
-    var qs = qwideSteps(48, 20);
+    /* v21 시안 — 1~2면(꽉 채운 카드)은 설계 76px 부터, 3~6면은 그대로 48px 부터 */
+    var qbig = wrap.dataset.qbig === '1';
+    var qs = qbig ? qwideSteps(76, 20) : qwideSteps(48, 20);
     $$('.court .cn', wrap).forEach(function(el){
       if (!el.querySelector('.nm')) return;
       el.style.fontSize = fitOneFont(el, qs[0], qs) + 'px';
@@ -3512,19 +3599,19 @@ function confirmEndCourt(idx){
   var elapsedSec = Math.max(0, Math.floor((now() - (m.startedAt || now())) / 1000));
   var tooShort = elapsedSec < MIN_GAME_SEC;
   var html =
-    '<div style="display:flex;flex-direction:column;gap:10px">' +
-      '<div style="display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:var(--r);padding:13px 10px">' +
-        '<div style="font-size:16px;font-weight:800;color:var(--ink)">' + nm(m.teamA) + '</div>' +
-        '<div style="font-size:11px;font-weight:900;color:var(--ink3)">VS</div>' +
-        '<div style="font-size:16px;font-weight:800;color:var(--ink)">' + nm(m.teamB) + '</div>' +
+    '<div class="askend">' +
+      '<div class="askteams">' +
+        '<div class="askteam">' + nm(m.teamA) + '</div>' +
+        '<div class="askvs">VS</div>' +
+        '<div class="askteam">' + nm(m.teamB) + '</div>' +
       '</div>' +
-      '<div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:700;color:var(--ink2)">' +
-        '<span style="word-break:keep-all;text-align:center">⏱ 경과 <b style="color:var(--ink)">' + fmtElapsed(elapsedSec * 1000) + '</b>' +
+      '<div class="askmeta">' +
+        '<span class="askelapsed">⏱ 경과 <b>' + fmtElapsed(elapsedSec * 1000) + '</b>' +
           (m.countGame === false ? ' · 게임 수 제외'
             : (tooShort ? '<br>5분 미만이라 게임 수에 포함되지 않아요' : ' · 게임 수 +1')) + '</span>' +
         (m.event ? '<span>⚡ 이벤트 경기</span>' : '') +
       '</div>' +
-      '<p class="note" style="margin:0;text-align:center">' +
+      '<p class="note asknote">' +
         (state.feedMode === 'auto' && state.queue.length
           ? '종료하면 <b>대기열 1순위가 ' + (idx+1) + '번 코트로 바로 입장</b>합니다.'
           : (m.mode === 'bracket' && !state.queue.length && state.courts.filter(function(c){ return !!c; }).length <= 1
@@ -3535,7 +3622,7 @@ function confirmEndCourt(idx){
   askConfirm({
     title: (idx+1) + '번 코트 경기를 종료할까요?',
     bodyHtml: html,
-    ok: '경기 종료', cancel: '취소', danger: true
+    ok: '경기 종료', cancel: '취소', danger: true, cls: 'endask'
   }).then(function(yes){ if (yes) endCourt(idx); });
 }
 
