@@ -2783,13 +2783,24 @@ function fitTextOver(el){
   }
   return false;
 }
-function fitOneFont(el, cap, baseSteps){
+/* v20.3 — 1~2코트 꽉 채운 카드용 엄격 판정: scrollWidth 가 clientWidth 보다 1px 라도 크면 브라우저가 말줄임(…)을 그립니다
+   (기기 글꼴에 따라 3자 이름이 딱 1px 넘쳐 '김…'으로 잘리던 문제 — +1 여유를 두지 않고 한 단계씩 줄입니다) */
+function fitTextOverStrict(el){
+  if (el.scrollWidth > el.clientWidth) return true;
+  var ns = el.getElementsByClassName('nm');
+  for (var i=0;i<ns.length;i++){
+    if (ns[i].scrollWidth > ns[i].clientWidth) return true;
+  }
+  return false;
+}
+function fitOneFont(el, cap, baseSteps, overFn){
   baseSteps = baseSteps || FIT_STEPS;
+  var over = overFn || fitTextOver;
   var steps = baseSteps.filter(function(s){ return s <= cap; });
   if (!steps.length) steps = [baseSteps[baseSteps.length - 1]];
   for (var i=0;i<steps.length;i++){
     el.style.fontSize = steps[i] + 'px';
-    if (!fitTextOver(el)) return steps[i];
+    if (!over(el)) return steps[i];
   }
   return steps[steps.length - 1];
 }
@@ -2799,12 +2810,13 @@ function fitCourtNames(wrap){
   var narrow = (window.innerWidth || 1280) <= 900;
   /* v19 — 자동 운영 화면: 설계 48px 부터 20px 까지 --qu 배율로 (잘리지 않는 가장 큰 글씨) */
   if (document.body.classList.contains('qwide') && !narrow){
-    /* v21 시안 — 1~2면(꽉 채운 카드)은 설계 76px 부터, 3~6면은 그대로 48px 부터 */
+    /* v20.2 — 1~2면(꽉 채운 카드)은 설계 76px 부터, 3~6면은 그대로 48px 부터
+       v20.3 — 1~2면은 엄격 판정(fitTextOverStrict): 기기 글꼴에서 1px 넘쳐 '김…' 말줄임이 생기면 한 단계씩 줄입니다 */
     var qbig = wrap.dataset.qbig === '1';
     var qs = qbig ? qwideSteps(76, 20) : qwideSteps(48, 20);
     $$('.court .cn', wrap).forEach(function(el){
       if (!el.querySelector('.nm')) return;
-      el.style.fontSize = fitOneFont(el, qs[0], qs) + 'px';
+      el.style.fontSize = fitOneFont(el, qs[0], qs, qbig ? fitTextOverStrict : null) + 'px';
     });
     return;
   }
