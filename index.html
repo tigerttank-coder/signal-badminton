@@ -777,7 +777,10 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
 }
 
 /* ===== v19 — 자동 운영(body.qwide) 새 레이아웃 =====
-   승인 시안: 4면 2×2(카드 634×363, 기본) · 5~6면 3×2(419×363) · 1~3면은 1면 1열·2면 2열·3면 3열.
+   승인 시안: 4면 2×2(카드 634×363, 기본) · 5~6면 3×2(419×363).
+   v19.1 — 1~4면 모두 2열×2행 기본 틀 고정(남는 칸은 조용한 빈 공간으로 비워 둠) · 5~6면 3×2 그대로.
+           → 1~6면 어느 코트 수에서도 ⏰ 지각·😴 휴식·🏃 조퇴 패널과 📊 오늘 현황 Y좌표가 변하지 않습니다.
+           [종료] 글씨 32px(굵게 800 · 높이 78) · 코트 머리 ⚡이벤트 배지 숨김(이벤트 배경·기능은 유지).
    왼쪽: 코트 → ⏰ 지각·😴 휴식·🏃 조퇴 → 📊 오늘 현황 5타일 / 오른쪽: 매칭 대기열 1열(600×128).
    · 전부 body.qwide(자동 운영 = 대기열 넓게, 901px 이상)에서만 적용 — 수동 화면은 한 줄도 바뀌지 않습니다.
    · 종목 문구·종목색 없음 — 시그널 중립 톤(--nk 왼쪽 바·번호 원·코트 pill·VS 캡슐·다음 입장 배지)만 씁니다.
@@ -800,9 +803,10 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
   body.qwide #subPanel, body.qwide #todayPanel{display:flex}
 
   /* ── 왼쪽 ①: 코트 그리드 (행 높이 363 = 시안) ── */
-  body.qwide .courts{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:calc(var(--qu,1px) * 363);
+  /* v19.1 — 1~4면은 2열×2행 틀을 항상 두 행째까지 그대로 둡니다(2면이면 아랫줄 두 칸이 빈 공간) */
+  body.qwide .courts{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(2,calc(var(--qu,1px) * 363));
+    grid-auto-rows:calc(var(--qu,1px) * 363);
     gap:calc(var(--qu,1px) * 12); padding:0; background:none; border-bottom:0; flex:0 0 auto; --courtH:auto; overflow:visible}
-  body.qwide .courts[data-qcols="1"]{grid-template-columns:minmax(0,1fr)}
   body.qwide .courts[data-qcols="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
   body.qwide .courts[data-qcols="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
 
@@ -821,8 +825,8 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
     padding:calc(var(--qu,1px) * 4) calc(var(--qu,1px) * 13) calc(var(--qu,1px) * 3); border-radius:calc(var(--qu,1px) * 12);
     letter-spacing:-.3px; white-space:nowrap; line-height:1.35; flex:0 0 auto}
   body.qwide .court.ev .cnum{background:var(--purple)}
-  body.qwide .court .evbadge{font-size:calc(var(--qu,1px) * 14); font-weight:900; color:var(--purple); background:#fff;
-    border:1px solid var(--purpleB); padding:calc(var(--qu,1px) * 2) calc(var(--qu,1px) * 8); border-radius:calc(var(--qu,1px) * 8); white-space:nowrap}
+  /* v19.1 — 코트 머리 ⚡이벤트 배지는 숨김(타이머 자리 확보). 이벤트 기능·은은한 배경·번호색은 그대로 */
+  body.qwide .court .evbadge{display:none}
   body.qwide .court .cmove{display:inline-flex; align-items:center; justify-content:center; font-family:inherit;
     font-size:calc(var(--qu,1px) * 19); font-weight:900; letter-spacing:-.3px; line-height:1.25; color:var(--nk);
     background:var(--panel); border:1.5px solid var(--nkB); border-radius:calc(var(--qu,1px) * 10);
@@ -855,11 +859,13 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
     display:inline-flex; align-items:center; justify-content:center; font-size:.82em; font-weight:900; letter-spacing:0; line-height:1; margin:0 .3em;
     color:#fff; background:var(--nk); border-radius:999px; padding:.30em .52em .26em; white-space:nowrap;
     text-shadow:0 1px 0 rgba(0,0,0,.14); box-shadow:0 1px 3px rgba(13,52,42,.20), 0 0 0 2px rgba(255,255,255,.55) inset}
-  body.qwide .court .end{flex:0 0 auto; width:100%; height:calc(var(--qu,1px) * 78); min-height:0; padding:0 0 0 .24em; margin:0; font-family:inherit;
-    font-size:calc(var(--qu,1px) * 32); font-weight:900; color:var(--red); background:var(--panel); border:2.5px solid #f0b3ac;
+  /* v19.1 — [종료] 글씨 32px(굵게 800 · 높이 78). 선택자를 .courts .cbody 까지 올려
+     옛 태블릿 규칙(.courts[data-rows="1"] .cbody .end — 17px)보다 우선하게 합니다 */
+  body.qwide .courts .court .cbody .end{flex:0 0 auto; width:100%; height:calc(var(--qu,1px) * 78); min-height:0; padding:0 0 0 .24em; margin:0; font-family:inherit;
+    font-size:calc(var(--qu,1px) * 32); font-weight:800; color:var(--red); background:var(--panel); border:2.5px solid #f0b3ac;
     border-radius:calc(var(--qu,1px) * 16); letter-spacing:.24em; white-space:nowrap; line-height:1;
     display:flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 2px 5px rgba(180,64,47,.08)}
-  body.qwide .court .end:hover{background:var(--redL)}
+  body.qwide .courts .court .cbody .end:hover{background:var(--redL)}
   /* 빈 코트 — 점선 슬롯 2×2 + 아래 가로 꽉 찬 [대기열에서 투입 →] */
   body.qwide .court.empty{border:calc(var(--qu,1px) * 2) dashed #a9c7ba; background:var(--panelTint);
     padding:calc(var(--qu,1px) * 14) calc(var(--qu,1px) * 16)}
@@ -954,9 +960,13 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
   body.qwide .tp-tile.tp-game:active{box-shadow:none; transform:translateY(calc(var(--qu,1px) * 1))}
   body.qwide .tp-tile.tp-game:focus-visible{outline:calc(var(--qu,1px) * 3) solid var(--nk); outline-offset:calc(var(--qu,1px) * 2)}
   body.qwide .tp-game .tp-l{display:flex; align-items:center; gap:calc(var(--qu,1px) * 6); min-width:0; overflow:visible}
-  body.qwide .tp-pill{margin-left:auto; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center;
-    font-size:calc(var(--qu,1px) * 12.5); font-weight:900; color:#fff; background:var(--nk); border-radius:999px;
-    padding:calc(var(--qu,1px) * 2) calc(var(--qu,1px) * 8) calc(var(--qu,1px) * 1); letter-spacing:-.2px; white-space:nowrap; line-height:1.25}
+  /* v19.1 — 내멋78 v79.8과 같은 25 | 21 알약 토글 배지(현재 점수만 시그널 색 #0D5C3A) */
+  body.qwide .tp-tg{margin-left:auto; display:inline-flex; align-items:center; gap:calc(var(--qu,1px) * 3); flex:0 0 auto;
+    height:calc(var(--qu,1px) * 22); padding:0 calc(var(--qu,1px) * 8); border-radius:999px;
+    border:1.5px solid var(--nk); background:var(--panel); color:var(--ink3);
+    font-size:calc(var(--qu,1px) * 12.5); font-weight:900; letter-spacing:-.2px; line-height:1; white-space:nowrap}
+  body.qwide .tp-tg b{font-weight:900; color:var(--line)}
+  body.qwide .tp-tg .on{color:var(--nk)}
 
   /* ── 오른쪽: 매칭 대기열 1열 (600×128 · 중립 톤) ── */
   body.qwide aside.panel.queue{grid-column:4; grid-row:2; position:relative; display:flex; flex-direction:column; min-height:0; min-width:0;
@@ -1032,7 +1042,7 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
 /* 다크 모드 — 어두운 톤 보정 */
 @media (prefers-color-scheme: dark) and (min-width:901px){
   body.qwide{--nk:#34d399; --nkL:#0f2f24; --nkB:#2f6b53; --nkL2:#2a4f41}
-  body.qwide .court .end, body.qwide .court .inbtn, body.qwide .court .cmove, body.qwide .qord, body.qwide .sp-chip{background:var(--panel)}
+  body.qwide .courts .court .cbody .end, body.qwide .court .inbtn, body.qwide .court .cmove, body.qwide .qord, body.qwide .sp-chip{background:var(--panel)}
   body.qwide .sp-card.k-late{--sc:#fbbf24; --scL:#2e2110; --scB:#6b4a1f}
   body.qwide .sp-card.k-rest{--sc:#c4b5fd; --scL:#201536; --scB:#3b2a63}
   body.qwide .sp-card.k-leave{--sc:#93c5fd; --scL:#132445; --scB:#274a7a}
@@ -1040,7 +1050,8 @@ body.qwide aside.panel.queue{grid-column:1 / -1}
   body.qwide aside.panel.queue::after{background:linear-gradient(to bottom, rgba(11,22,17,0) 0%, rgba(11,22,17,.9) 70%, var(--bg) 100%)}
   body.qwide .tp-tile.tp-game{background:var(--panel)}
   body.qwide .tp-v{color:var(--ink)}
-  body.qwide .tp-pill{background:var(--nk); color:#08130e}
+  body.qwide .tp-tg{background:var(--panel)}
+  body.qwide .tp-tg .on{color:var(--nk)}
 }
 
 /* ---------- 좁은 화면 ---------- */
@@ -2630,7 +2641,7 @@ function renderCourts(){
   wrap.style.setProperty('--cols', courtCols(cn));
   wrap.dataset.courts = String(cn);
   wrap.dataset.rows = cn > 6 ? '2' : '1';
-  wrap.dataset.qcols = String(courtQwideCols(cn));   /* v19 — 자동 운영: 4면 2×2 · 5~6면 3×2 · 1면 1열 · 2면 2열 · 3면 3열 */
+  wrap.dataset.qcols = String(courtQwideCols(cn));   /* v19.1 — 자동 운영: 1~4면 2×2 고정 · 5~6면 3×2 */
   var html = state.courts.map(function(m, i){
     var n = i + 1;
     if (!m){
@@ -6130,14 +6141,10 @@ function qwideSteps(maxDesign, minDesign){
   }
   return out;
 }
-/* 자동 운영 코트 열 수 — 4면 2×2(기본) · 5~6면 3×2 · 1면 1열 · 2면 2열 · 3면 3열 */
+/* 자동 운영 코트 열 수 — v19.1: 1~4면 모두 2열×2행 기본 틀 고정(빈 칸은 그대로 비워 둠) · 5~6면 3열×2행 그대로 */
 function courtQwideCols(n){
   n = Math.max(1, parseInt(n, 10) || 4);
-  if (n <= 1) return 1;
-  if (n <= 2) return 2;
-  if (n === 3) return 3;
-  if (n === 4) return 2;
-  return 3;
+  return n <= 4 ? 2 : 3;
 }
 function updateQwideScale(){
   var b = document.body;
@@ -6149,7 +6156,8 @@ function updateQwideScale(){
   var top = document.querySelector('header.top');
   var headerH = top ? top.getBoundingClientRect().height : 73;
   var n = (state && state.courts) ? state.courts.length : 4;
-  var rows = Math.max(1, Math.ceil(n / courtQwideCols(n)));
+  /* v19.1 — 1~4면은 2열×2행 기본 틀 고정, 5~6면도 3열×2행이라 1~6면은 항상 두 행이다 */
+  var rows = Math.max(2, Math.ceil(n / courtQwideCols(n)));
   /* 설계 높이: 코트 행(363×rows + 간격 12) + 12 + 지각·휴식·조퇴 159 + 12 + 오늘 현황 180 + 위아래 여백 26 */
   var designH = rows * 363 + (rows - 1) * 12 + 12 + 159 + 12 + 180 + 26;
   var availH = Math.max(200, (window.innerHeight || 1200) - headerH);
@@ -6260,6 +6268,8 @@ function renderTodayPanel(){
   var gp = (state.gamePoint === 21) ? 21 : 25;
   var mins = gameMinutes(gp);
   var est = estimateEndAt(qn, courtN, now(), gp);
+  var other = (gp === 21) ? 25 : 21;
+  var gpAria = '한게임점수 ' + gp + '점 · 경기당 ' + mins + '분 — 누르면 ' + other + '점 · 경기당 ' + gameMinutes(other) + '분으로 전환';
   var html = '<div class="tp-head"><h3>📊 오늘 현황</h3><span class="tp-hint">지금 보드 기준</span></div>' +
     '<div class="tp-tiles">' +
       '<div class="tp-tile" title="오늘 입장한 참가 회원"><div class="tp-l">참여인원</div><div class="tp-v">' + total + '<small>명</small></div>' +
@@ -6268,10 +6278,11 @@ function renderTodayPanel(){
         '<div class="tp-s">' + (skipped ? '취소·제외 ' + skipped + '경기 빼고' : '5분 이상 경기만') + '</div></div>' +
       '<div class="tp-tile" title="대기열에 남은 경기"><div class="tp-l">남은경기</div><div class="tp-v">' + qn + '<small>경기</small></div>' +
         '<div class="tp-s">코트 ' + courtN + '면 · 진행 중 ' + playingCourts + '면</div></div>' +
-      '<button type="button" class="tp-tile tp-game" data-act="gamePoint" aria-label="한게임 점수 ' + gp + '점 — 눌러서 ' + (gp === 21 ? 25 : 21) + '점(경기당 ' + gameMinutes(gp === 21 ? 25 : 21) + '분)으로 바꾸기" title="눌러서 25점 ↔ 21점 바꾸기">' +
-        '<div class="tp-l">한게임점수<span class="tp-pill" aria-hidden="true">↔ ' + (gp === 21 ? '25점' : '21점') + '</span></div>' +
+      '<button type="button" class="tp-tile tp-game" data-act="gamePoint" aria-label="' + esc(gpAria) + '" title="' + esc(gpAria) + '">' +
+        '<div class="tp-l"><span>한게임점수</span>' +
+          '<span class="tp-tg" aria-hidden="true"><span' + (gp === 25 ? ' class="on"' : '') + '>25</span><b>|</b><span' + (gp === 21 ? ' class="on"' : '') + '>21</span></span></div>' +
         '<div class="tp-v">' + gp + '<small>점</small></div>' +
-        '<div class="tp-s">경기당 ' + mins + '분</div></button>' +
+        '<div class="tp-s">경기당 ' + mins + '분 · 누르면 전환</div></button>' +
       '<div class="tp-tile tp-end" title="지금 + ceil(남은 경기 ÷ 코트 수) × ' + mins + '분"><div class="tp-l">예상종료</div>' +
         '<div class="tp-v">' + (qn ? esc(est.hhmm) : '지금') + '</div>' +
         '<div class="tp-s">' + (qn ? esc(est.formula) : '대기열이 비어 있어요') + '</div></div>' +
